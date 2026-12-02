@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LAMUN Store · ร้านค้าออนไลน์ตัวอย่าง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<!-- ธีมกลาง (สี ฟอนต์ ปุ่ม) ใช้ร่วมกับเกม -->
+<link rel="stylesheet" href="../assets/theme.css">
+<!-- สไตล์เฉพาะของร้าน -->
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ===== แถบบนสุด: ลิงก์กลับ + ชื่อร้าน + ปุ่มตะกร้า ===== -->
+<header class="shop-header">
+  <div class="wrap header-row">
+    <a class="back-link" href="../">← ผลงานทั้งหมด</a>
+    <div class="logo">LAMUN<span>STORE</span></div>
+    <button class="btn cart-btn" id="openCart" aria-label="เปิดตะกร้าสินค้า">
+      🛒 ตะกร้า <span class="badge" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- แถบแจ้งเตือนว่าเป็นเว็บตัวอย่าง (สำคัญ: บอกลูกค้าว่าไม่มีการจ่ายเงินจริง) -->
+<div class="demo-bar">เว็บไซต์ตัวอย่างสำหรับผลงาน · ไม่มีการชำระเงินจริง</div>
+
+<main class="wrap">
+
+  <!-- ===== แบนเนอร์โปรโมชัน ===== -->
+  <section class="hero">
+    <div>
+      <p class="eyebrow">ของใช้ทำมือ · ส่งทั่วไทย</p>
+      <h1>ของเล็ก ๆ ที่ทำให้บ้านน่าอยู่ขึ้น</h1>
+      <p class="hero-sub">ส่งฟรีเมื่อซื้อครบ ฿500 · ใช้โค้ด <code>STUDENT10</code> ลดเพิ่ม 10%</p>
+    </div>
+  </section>
+
+  <!-- ===== แถบค้นหา / หมวดหมู่ / เรียงลำดับ ===== -->
+  <section class="toolbar" aria-label="ตัวกรองสินค้า">
+    <label class="search">
+      <span class="sr-only">ค้นหาสินค้า</span>
+      <input type="search" id="search" placeholder="ค้นหาสินค้า เช่น แก้ว, เทียน">
+    </label>
+    <!-- ปุ่มหมวดหมู่ถูกสร้างด้วย JS จากข้อมูลสินค้า -->
+    <div class="cats" id="cats" role="group" aria-label="หมวดหมู่"></div>
+    <label class="sort">
+      <span class="sr-only">เรียงลำดับ</span>
+      <select id="sort">
+        <option value="popular">ยอดนิยม</option>
+        <option value="price-asc">ราคา ต่ำ → สูง</option>
+        <option value="price-desc">ราคา สูง → ต่ำ</option>
+        <option value="name">ชื่อ ก-ฮ</option>
+      </select>
+    </label>
+  </section>
+
+  <p class="result-count" id="resultCount" aria-live="polite"></p>
+
+  <!-- ===== รายการสินค้า (JS เติมการ์ดลงที่นี่) ===== -->
+  <section class="grid" id="grid"></section>
+</main>
+
+<footer class="wrap shop-footer">
+  LAMUN Store เป็นร้านสมมติ สร้างเพื่อโชว์ผลงาน · <a href="../">กลับหน้ารวมผลงาน</a>
+</footer>
+
+<!-- ===== ลิ้นชักตะกร้าสินค้า (เลื่อนออกมาจากขวา) ===== -->
+<div class="overlay" id="overlay" hidden></div>
+<aside class="drawer" id="drawer" aria-label="ตะกร้าสินค้า" aria-hidden="true">
+  <div class="drawer-head">
+    <h2>ตะกร้าของคุณ</h2>
+    <button class="btn btn-ghost icon-btn" id="closeCart" aria-label="ปิดตะกร้า">✕</button>
+  </div>
+
+  <!-- รายการในตะกร้า -->
+  <ul class="cart-list" id="cartList"></ul>
+
+  <!-- ส่วนสรุปยอด -->
+  <div class="drawer-foot" id="cartFoot">
+    <form class="coupon" id="couponForm">
+      <label class="sr-only" for="couponInput">โค้ดส่วนลด</label>
+      <input id="couponInput" placeholder="โค้ดส่วนลด" autocomplete="off">
+      <button class="btn" type="submit">ใช้โค้ด</button>
+    </form>
+    <p class="coupon-msg" id="couponMsg" aria-live="polite"></p>
+
+    <dl class="summary">
+      <div><dt>ยอดสินค้า</dt><dd id="sumSubtotal">฿0</dd></div>
+      <div><dt>ส่วนลด</dt><dd id="sumDiscount">-฿0</dd></div>
+      <div><dt>ค่าจัดส่ง</dt><dd id="sumShipping">฿0</dd></div>
+      <div class="total"><dt>ยอดรวม</dt><dd id="sumTotal">฿0</dd></div>
+    </dl>
+    <p class="ship-hint" id="shipHint"></p>
+    <button class="btn btn-primary full" id="checkoutBtn">ไปหน้าชำระเงิน</button>
+  </div>
+</aside>
+
+<!-- ===== หน้าต่างชำระเงิน (จำลอง) ===== -->
+<dialog id="checkout" class="checkout">
+  <!-- ขั้นที่ 1: กรอกข้อมูลจัดส่ง -->
+  <form id="checkoutForm" novalidate>
+    <div class="dialog-head">
+      <h2>ข้อมูลจัดส่ง</h2>
+      <button type="button" class="btn btn-ghost icon-btn" data-close aria-label="ปิด">✕</button>
+    </div>
+    <p class="note">⚠️ นี่คือการสั่งซื้อจำลอง ข้อมูลจะไม่ถูกส่งหรือบันทึกที่ไหน</p>
+
+    <label class="field">ชื่อ-นามสกุล
+      <input name="name" required autocomplete="name">
+      <span class="err" data-for="name">กรุณากรอกชื่อ</span>
+    </label>
+    <label class="field">เบอร์โทร
+      <input name="phone" required inputmode="tel" placeholder="0812345678" autocomplete="tel">
+      <span class="err" data-for="phone">เบอร์โทรต้องเป็นตัวเลข 9-10 หลัก</span>
+    </label>
+    <label class="field">ที่อยู่จัดส่ง
+      <textarea name="address" rows="3" required autocomplete="street-address"></textarea>
+      <span class="err" data-for="address">กรุณากรอกที่อยู่</span>
+    </label>
+
+    <fieldset class="field">
+      <legend>วิธีชำระเงิน</legend>
+      <label class="radio"><input type="radio" name="pay" value="โอนผ่านธนาคาร" checked> โอนผ่านธนาคาร / พร้อมเพย์</label>
+      <label class="radio"><input type="radio" name="pay" value="เก็บเงินปลายทาง"> เก็บเงินปลายทาง (COD)</label>
+    </fieldset>
+
+    <div class="pay-total">ยอดที่ต้องชำระ <strong id="payTotal">฿0</strong></div>
+    <button class="btn btn-primary full" type="submit">ยืนยันคำสั่งซื้อ</button>
+  </form>
+
+  <!-- ขั้นที่ 2: สั่งซื้อสำเร็จ (ซ่อนไว้ก่อน) -->
+  <div id="success" class="success" hidden>
+    <div class="check">✓</div>
+    <h2>สั่งซื้อสำเร็จ!</h2>
+    <p>หมายเลขคำสั่งซื้อ <strong id="orderNo"></strong></p>
+    <div id="receipt" class="receipt"></div>
+    <button class="btn btn-primary full" data-close>เลือกซื้อต่อ</button>
+  </div>
+</dialog>
+
+<!-- ข้อความเด้งเล็ก ๆ ตอนเพิ่มสินค้า -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ไฟล์ข้อมูลสินค้า ต้องโหลดก่อน app.js -->
+<script src="products.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
