@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bug Quest · เกมตอบคำถาม RPG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<!-- ธีมกลาง (สี ฟอนต์ ปุ่ม) ใช้ร่วมกับร้านค้า -->
+<link rel="stylesheet" href="../assets/theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="wrap game-header">
+  <a class="back-link" href="../">← ผลงานทั้งหมด</a>
+  <div class="logo">BUG<span>QUEST</span></div>
+  <span class="best" id="bestScore">สถิติ 0</span>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= หน้าจอ 1: เริ่มเกม / เลือกอาชีพ ================= -->
+  <section id="screen-start" class="screen start">
+    <p class="eyebrow">เกมตอบคำถาม RPG</p>
+    <h1>ปราบบั๊กให้หมดก่อนเว็บล่ม!</h1>
+    <p class="lead">ตอบถูก = โจมตี · ตอบผิดหรือหมดเวลา = โดนตี · ตอบเร็วติดคริติคอล · ตอบถูกต่อเนื่องได้คอมโบ</p>
+
+    <h2 class="pick-title">เลือกอาชีพ</h2>
+    <!-- การ์ดอาชีพถูกสร้างจาก CLASSES ใน questions.js -->
+    <div class="classes" id="classList" role="radiogroup" aria-label="อาชีพ"></div>
+
+    <button class="btn btn-primary start-btn" id="startBtn">เริ่มผจญภัย ▶</button>
+  </section>
+
+  <!-- ================= หน้าจอ 2: ต่อสู้ ================= -->
+  <section id="screen-battle" class="screen battle" hidden>
+
+    <!-- สนามรบ: ผู้เล่น (ซ้าย) vs มอนสเตอร์ (ขวา) -->
+    <div class="arena">
+      <div class="fighter player" id="playerBox">
+        <div class="sprite" id="playerSprite">🛡️</div>
+        <div class="stats">
+          <div class="name-row">
+            <strong id="playerName">นักรบ</strong>
+            <span class="lv" id="playerLv">Lv.1</span>
+          </div>
+          <div class="bar hp" aria-label="พลังชีวิตผู้เล่น"><i id="playerHpBar"></i></div>
+          <small id="playerHpText">120/120</small>
+          <div class="bar xp" aria-label="ค่าประสบการณ์"><i id="xpBar"></i></div>
+        </div>
+      </div>
+
+      <div class="vs">VS</div>
+
+      <div class="fighter enemy" id="enemyBox">
+        <div class="sprite" id="enemySprite">🐛</div>
+        <div class="stats">
+          <div class="name-row">
+            <strong id="enemyName">บั๊กตัวน้อย</strong>
+            <span class="lv" id="stageText">ด่าน 1/5</span>
+          </div>
+          <div class="bar hp enemy-hp" aria-label="พลังชีวิตมอนสเตอร์"><i id="enemyHpBar"></i></div>
+          <small id="enemyHpText">36/36</small>
+        </div>
+      </div>
+    </div>
+
+    <!-- บรรทัดบอกเหตุการณ์ล่าสุด -->
+    <p class="log" id="log" aria-live="polite">มอนสเตอร์ปรากฏตัว!</p>
+
+    <!-- กล่องคำถาม -->
+    <div class="question-box">
+      <div class="q-top">
+        <span class="topic" id="topic">หมวด</span>
+        <span class="combo" id="combo"></span>
+        <span class="timer-num" id="timerNum">20</span>
+      </div>
+      <div class="timer"><i id="timerBar"></i></div>
+      <h2 class="q" id="questionText">คำถาม</h2>
+      <!-- ปุ่มตัวเลือก 4 ปุ่ม สร้างใน game.js (กดเลข 1-4 บนคีย์บอร์ดได้ด้วย) -->
+      <div class="choices" id="choices"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn" id="potionBtn">🧪 ใช้ยา (<span id="potionCount">2</span>)</button>
+      <span class="hint">คีย์ลัด: กด 1-4 เพื่อตอบ</span>
+    </div>
+  </section>
+
+  <!-- ================= หน้าจอ 3: สรุปผล ================= -->
+  <section id="screen-result" class="screen result" hidden>
+    <div class="result-emoji" id="resultEmoji">🏆</div>
+    <h1 id="resultTitle">ชนะแล้ว!</h1>
+    <p class="lead" id="resultSub"></p>
+    <dl class="result-stats" id="resultStats"></dl>
+    <div class="result-actions">
+      <button class="btn btn-primary" id="againBtn">เล่นอีกครั้ง</button>
+      <a class="btn" href="../">กลับหน้ารวมผลงาน</a>
+    </div>
+  </section>
+
+</main>
+
+<!-- ข้อมูลเกมต้องโหลดก่อน game.js -->
+<script src="questions.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
