@@ -1,17 +1,27 @@
 /* =========================================================
    game.js — ระบบเกมตอบคำถาม RPG "Bug Quest"
    ลำดับการทำงาน:
-   เลือกอาชีพ → เริ่มเกม → ออกมอนสเตอร์ → ถามคำถาม (มีเวลานับถอยหลัง)
+   เลือกดันเจียน + อาชีพ → เริ่มเกม (เพลงประจำดันเจียนเริ่มเล่น)
+   → ป้ายเปิดตัวด่าน → ถามคำถาม (มีเวลานับถอยหลัง)
    → ตอบถูก: ผู้เล่นโจมตี / ตอบผิด: มอนสเตอร์โจมตี
    → มอนสเตอร์แพ้: ได้ XP (อาจเลเวลอัป) แล้วไปด่านถัดไป
    → ชนะบอสหรือเลือดหมด: หน้าสรุปผล
-   ข้อมูลคำถาม/มอนสเตอร์/อาชีพ/ความยาก อยู่ใน questions.js
-   ภาพตัวละครพิกเซล วาดโดย sprites.js
+   ข้อมูลดันเจียน/คำถาม/มอนสเตอร์/อาชีพ อยู่ใน questions.js
+   ภาพพิกเซลวาดโดย sprites.js  เสียงและเพลงมาจาก audio.js
    ========================================================= */
 
 /* ---------- ตัวช่วยสั้น ๆ ---------- */
 const $ = id => document.getElementById(id);
-const BEST_KEY = "bugquest-best"; // คีย์เก็บคะแนนสูงสุดในเบราว์เซอร์
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const DUNGEON_KEY = "bugquest-dungeon"; // จำดันเจียนที่เลือกล่าสุด
+
+// คีย์เก็บคะแนนสูงสุด แยกตามดันเจียน
+const bestKey = id => `bugquest-best-${id}`;
+// ย้ายคะแนนจากเวอร์ชันเก่า (ตอนมีดันเจียนเดียว) มาเป็นของดันเจียนเว็บ
+if (localStorage.getItem("bugquest-best") && !localStorage.getItem(bestKey("web"))) {
+  localStorage.setItem(bestKey("web"), localStorage.getItem("bugquest-best"));
+}
+const bestScore = id => Number(localStorage.getItem(bestKey(id))) || 0;
 
 // สลับลำดับอาร์เรย์แบบสุ่ม (Fisher–Yates) คืนอาร์เรย์ใหม่ ไม่แก้ของเดิม
 function shuffle(arr) {
@@ -31,17 +41,27 @@ function showScreen(name) {
   window.scrollTo(0, 0);
 }
 
-const bestScore = () => Number(localStorage.getItem(BEST_KEY)) || 0;
+// สั่นเครื่องเบา ๆ (ได้เฉพาะมือถือที่รองรับ เช่น Android)
+// (เบราว์เซอร์อนุญาตให้สั่นได้หลังผู้ใช้แตะหน้าจอแล้วเท่านั้น เลยเช็ก userActivation ก่อน)
+const buzz = ms => {
+  const touched = !navigator.userActivation || navigator.userActivation.hasBeenActive;
+  if (navigator.vibrate && touched && !AUDIO.isMuted()) navigator.vibrate(ms);
+};
 
 /* ---------- สถานะเกม (ทุกค่าที่เปลี่ยนระหว่างเล่นอยู่ในนี้) ---------- */
 let selectedClass = "warrior"; // อาชีพที่เลือกในหน้าแรก
+let selectedDungeon = DUNGEONS.some(d => d.id === localStorage.getItem(DUNGEON_KEY))
+  ? localStorage.getItem(DUNGEON_KEY) : DUNGEONS[0].id;
 let state = null;              // สร้างใหม่ทุกครั้งที่กดเริ่มเกม
 let timerId = null;            // ตัวจับเวลาของ setInterval
+
+const currentDungeon = () => DUNGEONS.find(d => d.id === selectedDungeon);
 
 function newState() {
   const c = CLASSES[selectedClass];
   return {
     cls: c,
+    dungeon: currentDungeon(),
     hp: c.hp, maxHp: c.hp, atk: c.atk,
     level: 1, xp: 0,
     potions: SETTINGS.startPotions,
@@ -54,7 +74,7 @@ function newState() {
     queue: [],         // คำถามที่รอถาม
     current: null,     // คำถามที่กำลังถาม
     startedAt: 0,      // เวลาที่เริ่มแสดงคำถาม (ใช้คิดว่าตอบเร็วไหม)
-    locked: false,     // true = กำลังเล่นแอนิเมชัน ห้ามกดตอบซ้ำ
+    locked: true,      // true = ห้ามกดตอบ (กำลังเล่นแอนิเมชัน/ป้ายเปิดตัว)
   };
 }
 
@@ -62,8 +82,19 @@ function newState() {
 const xpToNext = level => level * 50;
 
 /* =========================================================
-   หน้าเริ่มเกม
+   หน้าเริ่มเกม: เลือกดันเจียน / อาชีพ / ดูรายชื่อด่าน
    ========================================================= */
+function renderDungeons() {
+  $("dungeonList").innerHTML = DUNGEONS.map(d => `
+    <button class="dungeon-card" type="button" role="radio" data-dungeon="${d.id}" aria-checked="${d.id === selectedDungeon}">
+      ${SPRITES.svg(d.sprite)}
+      <span class="dungeon-name">${d.name}</span>
+      <span class="dungeon-meta">${d.blurb}</span>
+      <span class="dungeon-stats px">${d.questions.length} Q · BEST ${bestScore(d.id).toLocaleString("th-TH")}</span>
+    </button>`).join("");
+  $("startTitle").textContent = currentDungeon().title;
+}
+
 function renderClasses() {
   $("classList").innerHTML = Object.entries(CLASSES).map(([key, c]) => `
     <button class="class-card" type="button" role="radio" data-class="${key}" aria-checked="${key === selectedClass}">
@@ -74,70 +105,106 @@ function renderClasses() {
     </button>`).join("");
 }
 
-// รายชื่อด่านทางขวา: มอนสเตอร์ทั้ง 5 ตัวที่ต้องเจอ
+// รายชื่อด่านทางขวา: มอนสเตอร์ทั้ง 5 ตัวของดันเจียนที่เลือก
 function renderRoster() {
-  $("roster").innerHTML = MONSTERS.map((m, i) => `
+  const list = currentDungeon().monsters;
+  $("roster").innerHTML = list.map((m, i) => `
     <li class="roster-item${m.boss ? " is-boss" : ""}">
       ${SPRITES.svg(m.sprite)}
       <div>
         <span class="roster-name">${m.name}</span>
         <span class="roster-meta">HP ${m.hp} · ATK ${m.atk}</span>
       </div>
-      <span class="roster-stage">${m.boss ? "BOSS" : `${i + 1}/${MONSTERS.length}`}</span>
+      <span class="roster-stage">${m.boss ? "BOSS" : `${i + 1}/${list.length}`}</span>
     </li>`).join("");
 }
 
-$("classList").addEventListener("click", e => {
-  const card = e.target.closest("[data-class]");
-  if (!card) return;
-  selectedClass = card.dataset.class;
+function renderStart() {
+  renderDungeons();
   renderClasses();
-  $("classList").querySelector(`[data-class="${selectedClass}"]`).focus();
-});
+  renderRoster();
+  renderBest();
+}
 
-// ปุ่มลูกศรซ้าย/ขวาเปลี่ยนอาชีพ (แบบ radio มาตรฐาน)
-$("classList").addEventListener("keydown", e => {
-  if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
-  e.preventDefault();
-  const keys = Object.keys(CLASSES);
-  const step = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
-  selectedClass = keys[(keys.indexOf(selectedClass) + step + keys.length) % keys.length];
-  renderClasses();
-  $("classList").querySelector(`[data-class="${selectedClass}"]`).focus();
+// กลุ่มปุ่มแบบ radio: คลิก หรือกดลูกศรซ้าย/ขวาเพื่อเปลี่ยนตัวเลือก
+function radioGroup(listId, attr, getKeys, getValue, setValue) {
+  const pick = value => {
+    setValue(value);
+    AUDIO.sfx("select");
+    renderStart();
+    $(listId).querySelector(`[${attr}="${value}"]`).focus();
+  };
+  $(listId).addEventListener("click", e => {
+    const card = e.target.closest(`[${attr}]`);
+    if (card) pick(card.getAttribute(attr));
+  });
+  $(listId).addEventListener("keydown", e => {
+    if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(e.key)) return;
+    e.preventDefault();
+    const keys = getKeys();
+    const step = e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 1;
+    pick(keys[(keys.indexOf(getValue()) + step + keys.length) % keys.length]);
+  });
+}
+radioGroup("classList", "data-class", () => Object.keys(CLASSES), () => selectedClass, v => { selectedClass = v; });
+radioGroup("dungeonList", "data-dungeon", () => DUNGEONS.map(d => d.id), () => selectedDungeon, v => {
+  selectedDungeon = v;
+  localStorage.setItem(DUNGEON_KEY, v);
 });
 
 /* =========================================================
-   เริ่มเกม / ออกมอนสเตอร์
+   เริ่มเกม / ออกมอนสเตอร์ (พร้อมป้ายเปิดตัวด่าน)
    ========================================================= */
 function startGame() {
+  AUDIO.unlock();              // เบราว์เซอร์ยอมให้มีเสียงหลังผู้ใช้กดปุ่มเท่านั้น
+  AUDIO.sfx("start");
   state = newState();
   $("playerSprite").innerHTML = SPRITES.svg(state.cls.sprite, state.cls.name);
   $("playerName").textContent = state.cls.name;
   $("potionIcon").innerHTML = SPRITES.svg("potion");
   showScreen("battle");
+  AUDIO.play(state.dungeon.music); // เพลงประจำดันเจียน
   spawnMonster();
-  nextQuestion();
 }
 
 function spawnMonster() {
-  const m = MONSTERS[state.stage];
+  const list = state.dungeon.monsters;
+  const m = list[state.stage];
   state.enemy = { ...m, maxHp: m.hp }; // คัดลอกมา จะได้ไม่แก้ข้อมูลต้นฉบับ
+  state.locked = true;
   $("enemySprite").innerHTML = SPRITES.svg(m.sprite, m.name);
   $("enemySprite").classList.remove("is-defeated");
   $("enemyName").textContent = m.name;
-  $("stageText").textContent = m.boss ? "BOSS" : `${state.stage + 1}/${MONSTERS.length}`;
+  $("stageText").textContent = m.boss ? "BOSS" : `${state.stage + 1}/${list.length}`;
   $("enemyBox").classList.toggle("is-boss", !!m.boss);
   setLog(m.boss ? `บอส ${m.name} ปรากฏตัว` : `${m.name} ปรากฏตัว`);
   updateHUD();
+
+  // เคลียร์คำถามเก่าระหว่างป้ายเปิดตัว
+  stopTimer();
+  $("questionText").textContent = "เตรียมตัว…";
+  $("choices").innerHTML = "";
+  $("timerBar").style.transform = "scaleX(1)";
+  $("timerNum").textContent = SETTINGS.timePerQuestion;
+
+  // ป้ายเปิดตัวด่าน: "STAGE 2 · ค้างคาว 404" หรือ "BOSS" สีแดง
+  $("introTag").textContent = m.boss ? "BOSS" : `STAGE ${state.stage + 1}`;
+  $("introName").textContent = m.name;
+  $("stageIntro").classList.toggle("is-boss", !!m.boss);
+  animate("stageIntro", "is-showing");
+  AUDIO.sfx(m.boss ? "boss" : "stage");
+  if (m.boss) shake("hard");
+
+  setTimeout(nextQuestion, reduceMotion.matches ? 500 : m.boss ? 1900 : 1300);
 }
 
 /* =========================================================
    คำถาม + ตัวจับเวลา
    ========================================================= */
 
-// ดึงคำถามถัดไป ถ้าหมดคลังแล้วจะสลับใหม่วนอีกรอบ
+// ดึงคำถามถัดไปของดันเจียนนี้ ถ้าหมดคลังแล้วจะสลับใหม่วนอีกรอบ
 function takeQuestion() {
-  if (state.queue.length === 0) state.queue = shuffle(QUESTIONS);
+  if (state.queue.length === 0) state.queue = shuffle(state.dungeon.questions);
   const raw = state.queue.pop();
   // สลับตัวเลือก แต่จำไว้ว่าข้อไหนถูก
   const choices = shuffle(raw.choices.map((text, i) => ({ text, correct: i === raw.answer })));
@@ -145,6 +212,7 @@ function takeQuestion() {
 }
 
 function nextQuestion() {
+  if ($("screen-battle").hidden) return; // กดออกไปแล้ว
   state.current = takeQuestion();
   state.locked = false;
   const q = state.current;
@@ -225,6 +293,8 @@ function playerAttack(seconds) {
 
   state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
   setLog(`${isCrit ? "คริติคอล · " : ""}ตอบถูก โจมตี ${state.enemy.name} ${dmg} หน่วย`);
+  AUDIO.sfx(isCrit ? "crit" : "correct");
+  if (isCrit) shake("soft");
   animate("playerBox", "lunge");
   animate("enemyBox", "hit");
   floatText("enemySprite", "-" + dmg, isCrit ? "crit" : "");
@@ -242,6 +312,10 @@ function enemyAttack(timeout) {
   const dmg = state.enemy.atk;
   state.hp = Math.max(0, state.hp - dmg);
   setLog(`${timeout ? "หมดเวลา" : "ตอบผิด"} · ${state.enemy.name} โจมตีคุณ ${dmg} หน่วย`);
+  AUDIO.sfx("wrong");
+  setTimeout(() => AUDIO.sfx("hurt"), 120);
+  shake(state.enemy.boss ? "hard" : "soft");
+  buzz(state.enemy.boss ? 120 : 60);
   animate("enemyBox", "lunge");
   animate("playerBox", "hit");
   floatText("playerSprite", "-" + dmg, "");
@@ -258,6 +332,7 @@ function enemyAttack(timeout) {
 function defeatEnemy() {
   const e = state.enemy;
   $("enemySprite").classList.add("is-defeated");
+  AUDIO.sfx("defeat");
 
   // บอสแพ้ = จบเกม (ชนะ)
   if (e.boss) {
@@ -278,7 +353,6 @@ function defeatEnemy() {
   setTimeout(() => {
     state.stage++;
     spawnMonster();
-    nextQuestion();
   }, 1600);
 }
 
@@ -294,6 +368,7 @@ function gainXp(amount) {
     state.hp = state.maxHp; // ฟื้นเลือดเต็ม
     text = ` · เลเวลอัปเป็น LV ${state.level}`;
     animate("playerBox", "levelup");
+    setTimeout(() => AUDIO.sfx("levelup"), 250);
   }
   return text;
 }
@@ -306,6 +381,7 @@ function usePotion() {
   const before = state.hp;
   state.hp = Math.min(state.maxHp, state.hp + SETTINGS.potionHeal);
   state.potions--;
+  AUDIO.sfx("potion");
   floatText("playerSprite", "+" + (state.hp - before), "heal");
   setLog(`ใช้ยา ฟื้นพลัง ${state.hp - before} หน่วย`);
   updateHUD();
@@ -345,6 +421,14 @@ function animate(id, cls) {
   el.classList.add(cls);
 }
 
+// สั่นจอ: "soft" = เบา (คริติคอล/โดนตี), "hard" = แรง (บอส)
+function shake(level) {
+  const arena = $("arena");
+  arena.classList.remove("shake-soft", "shake-hard");
+  void arena.offsetWidth;
+  arena.classList.add("shake-" + level);
+}
+
 // ตัวเลขดาเมจลอยขึ้นเหนือตัวละคร แล้วลบทิ้งเอง
 function floatText(spriteId, text, type) {
   const el = document.createElement("span");
@@ -361,28 +445,31 @@ function floatText(spriteId, text, type) {
    ========================================================= */
 function endGame(win) {
   stopTimer();
+  AUDIO.stop();
+  AUDIO.sfx(win ? "win" : "lose");
   const s = state;
-  const kills = win ? MONSTERS.length : s.stage; // จำนวนมอนสเตอร์ที่ปราบได้
+  const total = s.dungeon.monsters.length;
+  const kills = win ? total : s.stage; // จำนวนมอนสเตอร์ที่ปราบได้
   const accuracy = s.answered ? Math.round((s.correct / s.answered) * 100) : 0;
   // สูตรคะแนน: ถูกข้อละ 10 + ปราบตัวละ 100 + เลเวล × 20 + (ถ้าชนะ) เลือดที่เหลือ × 2
   const score = s.correct * 10 + kills * 100 + s.level * 20 + (win ? s.hp * 2 : 0);
 
-  const best = bestScore();
+  const best = bestScore(s.dungeon.id);
   const isNewBest = score > best;
-  if (isNewBest) localStorage.setItem(BEST_KEY, score);
+  if (isNewBest) localStorage.setItem(bestKey(s.dungeon.id), score);
 
   // ภาพหน้าสรุป: ชนะ = ถ้วยรางวัล / แพ้ = มอนสเตอร์ที่เอาชนะเราได้
   $("resultSprite").innerHTML = win
     ? SPRITES.svg("trophy", "ถ้วยรางวัล")
     : SPRITES.svg(s.enemy.sprite, s.enemy.name);
-  $("resultTitle").textContent = win ? "ปราบบั๊กหมดแล้ว เว็บรอด" : `แพ้ให้ ${s.enemy.name}`;
+  $("resultTitle").textContent = win ? s.dungeon.winTitle : `แพ้ให้ ${s.enemy.name}`;
   $("resultSub").textContent = isNewBest
-    ? "ทำสถิติใหม่ของคุณ"
-    : `สถิติสูงสุดของคุณ ${best.toLocaleString("th-TH")} คะแนน`;
+    ? `ทำสถิติใหม่ใน${s.dungeon.name}`
+    : `สถิติสูงสุดใน${s.dungeon.name} ${best.toLocaleString("th-TH")} คะแนน`;
   $("resultStats").innerHTML = [
     ["คะแนน", score.toLocaleString("th-TH"), "is-score"],
     ["ตอบถูก", `${s.correct}/${s.answered} (${accuracy}%)`],
-    ["ปราบมอนสเตอร์", `${kills}/${MONSTERS.length}`],
+    ["ปราบมอนสเตอร์", `${kills}/${total}`],
     ["เลเวล", s.level],
     ["คอมโบสูงสุด", s.bestCombo],
   ].map(([k, v, cls = ""]) => `<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
@@ -393,8 +480,25 @@ function endGame(win) {
 }
 
 function renderBest() {
-  $("bestScore").textContent = bestScore().toLocaleString("th-TH");
+  $("bestScore").textContent = bestScore(selectedDungeon).toLocaleString("th-TH");
 }
+
+/* =========================================================
+   ปุ่มเสียง
+   ========================================================= */
+function renderSoundBtn() {
+  const on = !AUDIO.isMuted();
+  $("soundBtn").setAttribute("aria-pressed", String(on));
+  $("soundBtn").setAttribute("aria-label", on ? "เสียง: เปิด" : "เสียง: ปิด");
+  $("soundBtn").querySelector("use").setAttribute("href", on ? "#i-sound" : "#i-mute");
+}
+$("soundBtn").addEventListener("click", () => {
+  AUDIO.unlock();
+  AUDIO.setMuted(!AUDIO.isMuted());
+  renderSoundBtn();
+  // เปิดเสียงกลับมาระหว่างเล่น = เล่นเพลงต่อ
+  if (!AUDIO.isMuted() && state && !$("screen-battle").hidden) AUDIO.play(state.dungeon.music);
+});
 
 /* =========================================================
    ผูกปุ่มและคีย์บอร์ด
@@ -402,6 +506,7 @@ function renderBest() {
 $("startBtn").addEventListener("click", startGame);
 $("againBtn").addEventListener("click", () => {
   showScreen("start");
+  renderStart();
   $("startBtn").focus();
 });
 $("potionBtn").addEventListener("click", usePotion);
@@ -421,6 +526,5 @@ document.addEventListener("keydown", e => {
 });
 
 // เริ่มต้น
-renderClasses();
-renderRoster();
-renderBest();
+renderStart();
+renderSoundBtn();
