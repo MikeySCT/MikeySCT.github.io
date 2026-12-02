@@ -631,19 +631,34 @@ document.addEventListener("pointerdown", e => {
 });
 
 // Parallax ของแบนเนอร์ (มือถือ / นาฬิกา / ทีวี)
-// - เลื่อนหน้าลง: ตัวเครื่องเลื่อนช้ากว่าหน้า ตัวหนังสือจางลง (ค่า --scroll 0 → 1)
+// - แบนเนอร์ติดอยู่กับที่ แล้วเนื้อหาด้านล่าง (#overHero) เลื่อนขึ้นมาปิด
+// - ยิ่งโดนปิดมาก ค่า --scroll ยิ่งเข้าใกล้ 1 → แบนเนอร์ย่อ มืดลง ตัวหนังสือจาง (ดู style.css)
 // - ขยับเมาส์: ตัวเครื่องเอียงตามเมาส์เล็กน้อย (ค่า --mx, --my -1 → 1)
+
+// ตำแหน่งที่แบนเนอร์จะ "ติด": ใต้แถบบน ถ้าแบนเนอร์สูงกว่าจอ (มือถือ)
+// ให้เลื่อนจนเห็นขอบล่างก่อนค่อยติด ไม่งั้นปุ่มด้านล่างจะโดนปิดจนกดไม่ได้
+function setHeroStickTop() {
+  const heroEl = $("hero");
+  const headerH = document.querySelector(".site-header").offsetHeight;
+  heroEl.style.top = Math.min(headerH, window.innerHeight - heroEl.offsetHeight) + "px";
+}
+window.addEventListener("resize", setHeroStickTop);
+window.addEventListener("load", setHeroStickTop); // ฟอนต์โหลดเสร็จแล้วความสูงอาจเปลี่ยน
+
 function setupParallax() {
   if (reduceMotion.matches) return;
   const heroEl = $("hero");
+  const sheet = $("overHero");
   let ticking = false;
   const onScroll = () => {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => { // อัปเดตไม่เกินเฟรมละครั้ง เครื่องช้าก็ยังลื่น
       ticking = false;
-      const r = heroEl.getBoundingClientRect();
-      const progress = Math.min(1, Math.max(0, -r.top / r.height));
+      // วัดว่าแผ่นเนื้อหาเลื่อนขึ้นมาทับแบนเนอร์ไปกี่ส่วนแล้ว (0 = ยังไม่ทับ, 1 = ทับมิด)
+      const hero = heroEl.getBoundingClientRect();
+      const covered = hero.bottom - sheet.getBoundingClientRect().top;
+      const progress = Math.min(1, Math.max(0, covered / hero.height));
       heroEl.style.setProperty("--scroll", progress.toFixed(3));
     });
   };
@@ -777,6 +792,7 @@ renderProducts();
 renderBadge();
 applyHash();
 startAuto();
+setHeroStickTop();
 setupParallax();
 $("heroPause").setAttribute("aria-label", hero.paused ? "เลื่อนอัตโนมัติต่อ" : "หยุดเลื่อนอัตโนมัติ");
 $("heroPause").querySelector("use").setAttribute("href", hero.paused ? "#i-play" : "#i-pause");
