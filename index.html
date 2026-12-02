@@ -1,7 +1,12 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Portfolio Hub</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="คลังผลงานเว็บไซต์ รับงานฟรีแลนซ์ ร้านค้าออนไลน์ และเกมบนเว็บ">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
 <style>
 /* เลย์เอาต์: แถบบนแบบลอนเชอร์ + การ์ดเกม 2 ใบเรียงกัน (มือถือเรียงลงมา) */
@@ -22,6 +27,7 @@
 }
 * { box-sizing: border-box; }
 body {
+  margin: 0;
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-body);
@@ -103,7 +109,6 @@ body {
 /* ภาพปกของการ์ด วาดด้วย CSS ล้วน ไม่ต้องใช้ไฟล์รูป */
 .cover {
   aspect-ratio: 16 / 9;
-  max-width: 100%;
   position: relative;
   background:
     radial-gradient(circle at 75% 30%, color-mix(in srgb, var(--c) 55%, transparent), transparent 55%),
@@ -166,25 +171,9 @@ body {
   letter-spacing: 0.05em;
 }
 .play:hover { filter: brightness(1.1); }
-.play:focus-visible, .back:focus-visible {
+.play:focus-visible {
   outline: 2px solid var(--fg);
   outline-offset: 2px;
-}
-
-/* ---------- หน้าชั่วคราว (ยังไม่สร้าง) ---------- */
-.placeholder {
-  padding-block: 64px;
-  text-align: center;
-  display: grid;
-  gap: 14px;
-  justify-items: center;
-}
-.placeholder h1 { font-family: var(--font-display); margin: 0; }
-.placeholder p { color: var(--muted); margin: 0; }
-.back {
-  color: var(--accent);
-  text-decoration: none;
-  font-weight: 600;
 }
 
 footer {
@@ -200,6 +189,8 @@ footer {
   .card:hover { transform: none; }
 }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <header class="topbar">
@@ -216,7 +207,7 @@ footer {
     </section>
 
     <section class="library">
-      <!-- การ์ด 1: ร้านค้าออนไลน์ -->
+      <!-- การ์ด 1: ร้านค้าออนไลน์ → ไฟล์อยู่ในโฟลเดอร์ shop/ -->
       <article class="card" style="--c: var(--shop)">
         <div class="cover">
           <span class="tag">ตัวอย่าง</span>
@@ -224,17 +215,17 @@ footer {
         </div>
         <div class="card-body">
           <h2>ร้านค้าออนไลน์</h2>
-          <p>หน้าร้านพร้อมรายการสินค้า ตะกร้า และสรุปยอดสั่งซื้อ</p>
+          <p>หน้าร้านพร้อมรายการสินค้า ตะกร้า คูปองส่วนลด และสรุปยอดสั่งซื้อ</p>
           <div class="chips">
             <span class="chip">อีคอมเมิร์ซ</span>
             <span class="chip">ตะกร้าสินค้า</span>
             <span class="chip">มือถือ</span>
           </div>
-          <a class="play" href="#shop">เข้าสู่ร้าน ▶</a>
+          <a class="play" href="shop/">เข้าสู่ร้าน ▶</a>
         </div>
       </article>
 
-      <!-- การ์ด 2: เกมตอบคำถาม RPG -->
+      <!-- การ์ด 2: เกมตอบคำถาม RPG → ไฟล์อยู่ในโฟลเดอร์ quiz/ -->
       <article class="card" style="--c: var(--quiz)">
         <div class="cover">
           <span class="tag">ตัวอย่าง</span>
@@ -242,45 +233,21 @@ footer {
         </div>
         <div class="card-body">
           <h2>เกมตอบคำถาม RPG</h2>
-          <p>ตอบคำถามให้ถูกเพื่อโจมตีมอนสเตอร์ เก็บเลเวลและไอเทม</p>
+          <p>ตอบคำถามให้ถูกเพื่อโจมตีมอนสเตอร์ เก็บเลเวลและใช้ยาฟื้นพลัง</p>
           <div class="chips">
             <span class="chip">เกม</span>
             <span class="chip">ควิซ</span>
             <span class="chip">ระบบเลเวล</span>
           </div>
-          <a class="play" href="#quiz">เริ่มเกม ▶</a>
+          <a class="play" href="quiz/">เริ่มเกม ▶</a>
         </div>
       </article>
     </section>
   </main>
 
-  <!-- หน้าชั่วคราว: จะแทนด้วยเว็บจริงทีหลัง -->
-  <main id="shop" class="placeholder" hidden>
-    <h1>ร้านค้าออนไลน์</h1>
-    <p>กำลังสร้าง เร็วๆ นี้</p>
-    <a class="back" href="#">← กลับหน้ารวม</a>
-  </main>
-
-  <main id="quiz" class="placeholder" hidden>
-    <h1>เกมตอบคำถาม RPG</h1>
-    <p>กำลังสร้าง เร็วๆ นี้</p>
-    <a class="back" href="#">← กลับหน้ารวม</a>
-  </main>
-
+  <!-- TODO: เปลี่ยน [ชื่อของคุณ] เป็นชื่อจริง และใส่ช่องทางติดต่อ -->
   <footer>ทำโดย [ชื่อของคุณ] · นักศึกษา ปวส. อีคอมเมิร์ซ</footer>
 </div>
 
-<script>
-// สลับหน้าตาม # ใน URL เช่น #shop หรือ #quiz
-function showPage() {
-  const page = location.hash.replace("#", "") || "home";
-  ["home", "shop", "quiz"].forEach(id => {
-    document.getElementById(id).hidden = (id !== page);
-  });
-  window.scrollTo(0, 0);
-}
-window.addEventListener("hashchange", showPage);
-showPage();
-</script>
-
-</body></html>
+</body>
+</html>
