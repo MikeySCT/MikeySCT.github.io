@@ -1,289 +1,503 @@
 /* =========================================================
-   app.js — การทำงานของร้านค้า
+   app.js — การทำงานของร้าน LAMUN
    แบ่งเป็นส่วน ๆ:
-   1) ตัวแปรสถานะ + บันทึกลงเครื่อง (localStorage)
-   2) ฟังก์ชันช่วย (จัดรูปแบบเงิน, หาสินค้า)
-   3) แสดงรายการสินค้า + ค้นหา/กรอง/เรียง
-   4) ตะกร้าสินค้า (เพิ่ม ลด ลบ คำนวณยอด)
-   5) คูปองส่วนลด
-   6) หน้าต่างชำระเงินจำลอง
-   ข้อมูลสินค้า/คูปอง/ค่าส่ง อยู่ในไฟล์ products.js
+   0) ตัวช่วย
+   1) สถานะ + บันทึกลงเครื่อง (localStorage)
+   2) เมนูหมวด / การ์ดหมวด / ลิงก์ท้ายหน้า
+   3) แบนเนอร์สไลด์
+   4) รายการสินค้า: กรอง ค้นหา เรียง เลือกสี
+   5) ตะกร้า: เพิ่ม ลด ลบ คำนวณยอด แถบส่งฟรี
+   6) คูปองส่วนลด
+   7) หน้าต่างชำระเงินจำลอง
+   8) ผูกปุ่ม/คีย์บอร์ด และเริ่มต้นหน้า
+   ข้อมูลสินค้า/หมวด/คูปอง อยู่ใน products.js  ภาพสินค้าวาดโดย art.js
    ========================================================= */
 
+/* ---------- 0) ตัวช่วยสั้น ๆ ---------- */
+const $ = id => document.getElementById(id);
+const baht = n => "฿" + n.toLocaleString("th-TH");                    // 1250 → "฿1,250"
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const findProduct = id => PRODUCTS.find(p => p.id === id);
+const catName = id => (CATEGORIES.find(c => c.id === id) || {}).name || "";
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const scrollMode = () => (reduceMotion.matches ? "auto" : "smooth");
+
+// กันข้อความที่ผู้ใช้พิมพ์ (เช่น ช่องค้นหา) ไม่ให้กลายเป็นโค้ด HTML
+const escapeHTML = s => s.replace(/[&<>"']/g, ch =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+
 /* ---------- 1) สถานะของหน้า ---------- */
-// ชื่อคีย์ที่ใช้เก็บใน localStorage (เก็บไว้ในเบราว์เซอร์ของผู้ใช้เท่านั้น)
-const CART_KEY = "lamun-cart";
-const COUPON_KEY = "lamun-coupon";
+// คีย์ใน localStorage (เก็บในเบราว์เซอร์ของผู้ใช้เท่านั้น ไม่ส่งไปไหน)
+const CART_KEY = "lamun-cart-v2";
+const COUPON_KEY = "lamun-coupon-v2";
 
-// ตะกร้าเก็บเป็นออบเจกต์ { รหัสสินค้า: จำนวน } เช่น { p01: 2, p03: 1 }
-let cart = loadJSON(CART_KEY, {});
-// โค้ดส่วนลดที่ใช้อยู่ ("" = ไม่มี)
+// ตะกร้า: { "รหัสสินค้า:ลำดับสี": จำนวน } เช่น { "p01:0": 2 } = Lumen 7 Pro สีแรก 2 เครื่อง
+let cart = loadCart();
 let couponCode = localStorage.getItem(COUPON_KEY) || "";
+let couponError = "";            // ข้อความผิดพลาดของคูปองล่าสุด
+const chosenColor = {};          // สีที่เลือกบนการ์ดแต่ละใบ { p01: 1 }
+const filters = { category: "all", text: "", sort: "featured" };
 
-// ตัวกรองที่ผู้ใช้เลือกอยู่
-const filters = { text: "", category: "ทั้งหมด", sort: "popular" };
-
-// อ่าน JSON จาก localStorage แบบปลอดภัย (ถ้าข้อมูลเสียจะคืนค่าเริ่มต้น)
-function loadJSON(key, fallback) {
+function loadCart() {
   try {
-    return JSON.parse(localStorage.getItem(key)) || fallback;
+    const saved = JSON.parse(localStorage.getItem(CART_KEY)) || {};
+    // ทิ้งรายการที่ไม่มีแล้ว (เช่น ลบสินค้าหรือสีออกจาก products.js)
+    const clean = {};
+    for (const [key, qty] of Object.entries(saved)) {
+      const [id, ci] = key.split(":");
+      const p = findProduct(id);
+      if (p && p.colors[Number(ci)] && qty > 0) clean[key] = Math.min(qty, p.stock);
+    }
+    return clean;
   } catch {
-    return fallback;
+    return {};
   }
 }
-
-// บันทึกตะกร้าและคูปองทุกครั้งที่มีการเปลี่ยน → รีเฟรชหน้าแล้วของยังอยู่
 function save() {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
   localStorage.setItem(COUPON_KEY, couponCode);
 }
 
-/* ---------- 2) ฟังก์ชันช่วย ---------- */
-// แปลงตัวเลขเป็นรูปแบบเงินบาท เช่น 1250 → "฿1,250"
-const baht = n => "฿" + n.toLocaleString("th-TH");
+/* ---------- 2) เมนูหมวด / การ์ดหมวด / ท้ายหน้า ---------- */
+function renderNav() {
+  // ลิงก์หมวดใช้ #cat-รหัส เช่น #cat-phone (ส่งลิงก์ให้คนอื่นแล้วเปิดหมวดนั้นได้เลย)
+  const links = CATEGORIES.map(c => `<li><a href="#cat-${c.id}">${c.name}</a></li>`).join("");
+  $("navList").innerHTML = links;
+  $("mobileNavList").innerHTML = links;
+  $("footerCats").innerHTML = links;
 
-// หาสินค้าจากรหัส
-const findProduct = id => PRODUCTS.find(p => p.id === id);
+  // การ์ดหมวด: ใช้ภาพของสินค้าชิ้นแรกในหมวดนั้น
+  $("catGrid").innerHTML = CATEGORIES.map(c => {
+    const p = PRODUCTS.find(x => x.category === c.id);
+    const art = p ? ART.render(p.art, p.colors[0].hex, p.artOptions) : "";
+    return `<li><a class="cat-card" href="#cat-${c.id}">${art}<span>${c.name}</span></a></li>`;
+  }).join("");
 
-// ย่อการเรียก document.getElementById
-const $ = id => document.getElementById(id);
-
-/* ---------- 3) แสดงรายการสินค้า ---------- */
-
-// สร้างปุ่มหมวดหมู่จากข้อมูลสินค้า (เพิ่มหมวดใหม่ใน products.js แล้วปุ่มจะขึ้นเอง)
-function renderCategories() {
-  const cats = ["ทั้งหมด", ...new Set(PRODUCTS.map(p => p.category))];
-  $("cats").innerHTML = cats
-    .map(c => `<button class="cat" data-cat="${c}" aria-pressed="${c === filters.category}">${c}</button>`)
-    .join("");
+  // ตัวเลขในส่วนบริการ ดึงจากค่าใน products.js จะได้ตรงกันเสมอ
+  $("svcFreeShip").textContent = baht(FREE_SHIP_MIN);
+  $("svcFee").textContent = baht(SHIPPING_FEE);
 }
 
-// คืนรายการสินค้าที่ผ่านตัวกรอง + เรียงลำดับแล้ว
-function getVisibleProducts() {
-  const text = filters.text.trim().toLowerCase();
-  let list = PRODUCTS.filter(p =>
-    (filters.category === "ทั้งหมด" || p.category === filters.category) &&
-    (text === "" || p.name.toLowerCase().includes(text) || p.category.includes(text))
-  );
-
-  // เรียงลำดับ (ใช้ [...list] เพื่อไม่ให้ไปแก้ลำดับของ PRODUCTS ตัวจริง)
-  const sorters = {
-    "popular":    (a, b) => b.sold - a.sold,
-    "price-asc":  (a, b) => a.price - b.price,
-    "price-desc": (a, b) => b.price - a.price,
-    "name":       (a, b) => a.name.localeCompare(b.name, "th"),
-  };
-  return [...list].sort(sorters[filters.sort]);
+// เปิดหมวด แล้วเลื่อนลงไปที่รายการสินค้า
+function goToCategory(catId, scroll = true) {
+  filters.category = CATEGORIES.some(c => c.id === catId) ? catId : "all";
+  renderTabs();
+  renderProducts();
+  history.replaceState(null, "", filters.category === "all" ? "#catalog" : `#cat-${filters.category}`);
+  if (scroll) $("catalog").scrollIntoView({ behavior: scrollMode() });
 }
 
-// วาดการ์ดสินค้าลงใน #grid
-function renderProducts() {
-  const list = getVisibleProducts();
-  $("resultCount").textContent = `พบสินค้า ${list.length} รายการ`;
+// อ่าน # ใน URL ตอนเปิดหน้า/กดย้อนกลับ เช่น #cat-watch
+function applyHash() {
+  const m = location.hash.match(/^#cat-(\w+)$/);
+  if (!m) return;
+  filters.category = CATEGORIES.some(c => c.id === m[1]) ? m[1] : "all";
+  renderTabs();
+  renderProducts();
+  requestAnimationFrame(() => $("catalog").scrollIntoView());
+}
 
-  if (list.length === 0) {
-    $("grid").innerHTML = `<p class="empty">ไม่พบสินค้าที่ค้นหา ลองคำอื่นดูนะ</p>`;
-    return;
-  }
+// เมนูพับ (มือถือ)
+function setMenu(open) {
+  $("mobileMenu").hidden = !open;
+  $("menuBtn").setAttribute("aria-expanded", String(open));
+  $("menuBtn").querySelector("use").setAttribute("href", open ? "#i-x" : "#i-menu");
+}
 
-  $("grid").innerHTML = list.map(p => {
-    const inCart = cart[p.id] || 0;
-    const soldOut = p.stock === 0;
-    const full = inCart >= p.stock; // ใส่ตะกร้าครบจำนวนสต็อกแล้ว
-    // ถ้ามีรูปจริงให้ใช้ <img> ถ้าไม่มีใช้ emoji แทน
-    const pic = p.image
-      ? `<img src="${p.image}" alt="${p.name}" loading="lazy">`
-      : `<span class="emoji" aria-hidden="true">${p.emoji}</span>`;
-    // ป้ายมุมการ์ด: หมด / ลดราคา / เหลือน้อย
-    let tag = "";
-    if (soldOut) tag = `<span class="tag tag-out">สินค้าหมด</span>`;
-    else if (p.oldPrice) tag = `<span class="tag tag-sale">-${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>`;
-    else if (p.stock <= 5) tag = `<span class="tag tag-low">เหลือ ${p.stock} ชิ้น</span>`;
+/* ---------- 3) แบนเนอร์สไลด์ ---------- */
+const hero = {
+  index: 0,
+  timer: null,
+  paused: reduceMotion.matches, // ผู้ใช้ที่ปิดการเคลื่อนไหว: ไม่เลื่อนเอง
+  holding: false,               // เมาส์ชี้/โฟกัสอยู่ในแบนเนอร์ = หยุดชั่วคราว
+};
+const SLIDE_MS = 7000;          // เวลาต่อสไลด์ (มิลลิวินาที)
 
+function renderHero() {
+  $("heroTrack").innerHTML = HERO_SLIDES.map((s, i) => {
+    const p = findProduct(s.product);
+    const color = p.colors[s.color] || p.colors[0];
     return `
-      <article class="product${soldOut ? " is-out" : ""}">
-        <div class="pic" style="--tile:${p.color}">${pic}${tag}</div>
-        <div class="info">
-          <span class="cat-label">${p.category}</span>
-          <h3>${p.name}</h3>
-          <div class="meta">★ ${p.rating.toFixed(1)} · ขายแล้ว ${p.sold}</div>
-          <div class="price">
-            ${baht(p.price)}
-            ${p.oldPrice ? `<s>${baht(p.oldPrice)}</s>` : ""}
+      <article class="slide slide-${s.theme}" role="group" aria-roledescription="slide" aria-label="${i + 1} จาก ${HERO_SLIDES.length}: ${p.name}">
+        <div class="container slide-inner">
+          <div class="slide-text">
+            <h2 class="slide-title">${p.name}</h2>
+            <p class="slide-sub">${s.text}</p>
+            <p class="slide-price">${baht(p.price)}${p.oldPrice ? `<s>${baht(p.oldPrice)}</s>` : ""}</p>
+            <div class="slide-actions">
+              <button class="btn btn-primary" type="button" data-buy="${p.id}" data-color="${s.color}">ซื้อเลย</button>
+              <a class="btn btn-secondary" href="#card-${p.id}" data-show="${p.id}">ดูทุกสี</a>
+            </div>
           </div>
-          <button class="btn add" data-add="${p.id}" ${soldOut || full ? "disabled" : ""}>
-            ${soldOut ? "สินค้าหมด" : full ? "ครบจำนวนในสต็อก" : inCart ? `เพิ่มอีก (${inCart} ในตะกร้า)` : "ใส่ตะกร้า"}
-          </button>
+          <div class="slide-art">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div>
         </div>
       </article>`;
   }).join("");
+
+  $("heroDots").innerHTML = HERO_SLIDES.map((s, i) =>
+    `<button class="dot" type="button" data-slide="${i}" aria-label="สไลด์ ${i + 1}: ${findProduct(s.product).name}"></button>`
+  ).join("");
+
+  showSlide(0);
 }
 
-/* ---------- 4) ตะกร้าสินค้า ---------- */
+function showSlide(i) {
+  const n = HERO_SLIDES.length;
+  hero.index = (i + n) % n; // วนกลับ: ต่อจากสไลด์สุดท้ายคือสไลด์แรก
+  document.querySelectorAll(".slide").forEach((el, k) => {
+    const on = k === hero.index;
+    el.classList.toggle("is-active", on);
+    el.inert = !on; // สไลด์ที่ซ่อนอยู่ กด Tab เข้าไปไม่ได้
+  });
+  document.querySelectorAll(".dot").forEach((d, k) => d.setAttribute("aria-current", String(k === hero.index)));
+  $("hero").dataset.theme = HERO_SLIDES[hero.index].theme; // ให้ปุ่มควบคุมเปลี่ยนสีตามพื้นสไลด์
+}
 
-// เปลี่ยนจำนวนสินค้าในตะกร้า (change = +1 หรือ -1)
-function changeQty(id, change) {
+function startAuto() {
+  clearInterval(hero.timer);
+  if (hero.paused || hero.holding) return;
+  hero.timer = setInterval(() => showSlide(hero.index + 1), SLIDE_MS);
+}
+
+function setPaused(paused) {
+  hero.paused = paused;
+  $("heroPause").setAttribute("aria-label", paused ? "เลื่อนอัตโนมัติต่อ" : "หยุดเลื่อนอัตโนมัติ");
+  $("heroPause").querySelector("use").setAttribute("href", paused ? "#i-play" : "#i-pause");
+  startAuto();
+}
+
+/* ---------- 4) รายการสินค้า ---------- */
+function renderTabs() {
+  const all = [{ id: "all", name: "ทั้งหมด" }, ...CATEGORIES];
+  $("tabs").innerHTML = all.map(c =>
+    `<button class="tab" type="button" data-cat="${c.id}" aria-pressed="${c.id === filters.category}">${c.name}</button>`
+  ).join("");
+}
+
+// คืนรายการสินค้าที่ผ่านตัวกรองและเรียงแล้ว
+function visibleProducts() {
+  const text = filters.text.trim().toLowerCase();
+  const list = PRODUCTS.filter(p =>
+    (filters.category === "all" || p.category === filters.category) &&
+    (text === "" ||
+      p.name.toLowerCase().includes(text) ||
+      p.spec.toLowerCase().includes(text) ||
+      catName(p.category).includes(text))
+  );
+  const sorters = {
+    featured: () => 0,                          // ตามลำดับใน products.js
+    reviews: (a, b) => b.reviews - a.reviews,
+    "price-asc": (a, b) => a.price - b.price,
+    "price-desc": (a, b) => b.price - a.price,
+  };
+  return [...list].sort(sorters[filters.sort]); // [...list] = ไม่แก้ลำดับของ PRODUCTS ตัวจริง
+}
+
+// จำนวนชิ้นของสินค้านี้ในตะกร้า (รวมทุกสี)
+function inCartCount(id) {
+  return Object.entries(cart)
+    .filter(([key]) => key.startsWith(id + ":"))
+    .reduce((sum, [, qty]) => sum + qty, 0);
+}
+
+// ข้อความ + สถานะของปุ่มใส่ตะกร้า
+function addButtonState(p) {
+  if (p.stock === 0) return { label: "สินค้าหมด", disabled: true };
+  if (inCartCount(p.id) >= p.stock) return { label: "ครบจำนวนที่มีแล้ว", disabled: true };
+  return { label: "ใส่ตะกร้า", disabled: false };
+}
+
+function cardHTML(p) {
+  const ci = chosenColor[p.id] || 0;
+  const color = p.colors[ci];
+  const soldOut = p.stock === 0;
+  const btn = addButtonState(p);
+
+  // ป้ายมุมการ์ด: หมด > ลดราคา > ใหม่ (แสดงอันเดียว)
+  let flag = "";
+  if (soldOut) flag = `<span class="flag flag-out">สินค้าหมด</span>`;
+  else if (p.oldPrice) flag = `<span class="flag flag-sale">ลด ${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>`;
+  else if (p.isNew) flag = `<span class="flag flag-new">ใหม่</span>`;
+
+  // จุดเลือกสี: มีสีเดียวก็ยังแสดงจุด (กดไม่ได้) ให้การ์ดทุกใบสูงเท่ากัน
+  const swatches = p.colors.length > 1
+    ? p.colors.map((c, i) =>
+        `<button class="swatch" type="button" data-swatch="${p.id}" data-index="${i}" aria-label="สี${c.name}" aria-pressed="${i === ci}" style="--sw:${c.hex}"><span></span></button>`
+      ).join("")
+    : `<span class="swatch is-static" style="--sw:${color.hex}"><span></span></span>`;
+
+  const notes = [];
+  if (p.oldPrice) notes.push(`<span>ประหยัด ${baht(p.oldPrice - p.price)}</span>`);
+  if (!soldOut && p.stock <= 5) notes.push(`<span class="stock-note">เหลือ ${p.stock} ชิ้น</span>`);
+
+  return `
+    <article class="card${soldOut ? " is-out" : ""}" id="card-${p.id}">
+      ${flag}
+      <div class="card-art">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div>
+      <div class="swatches" role="group" aria-label="เลือกสี ${p.name}">${swatches}</div>
+      <p class="color-name">สี${color.name}</p>
+      <h3>${p.name}</h3>
+      <p class="spec">${p.spec}</p>
+      <p class="rating">${icon("star")} ${p.rating.toFixed(1)} <span>(${p.reviews.toLocaleString("th-TH")} รีวิว)</span></p>
+      <div class="price-row">
+        <span class="price">${baht(p.price)}</span>
+        ${p.oldPrice ? `<s class="price-old">${baht(p.oldPrice)}</s>` : ""}
+      </div>
+      <p class="save">${notes.join("")}</p>
+      <button class="btn btn-primary" type="button" data-add="${p.id}" ${btn.disabled ? "disabled" : ""}>${btn.label}</button>
+    </article>`;
+}
+
+function renderProducts() {
+  const list = visibleProducts();
+  $("catalogTitle").textContent = filters.category === "all" ? "สินค้าทั้งหมด" : catName(filters.category);
+  $("resultCount").textContent = `${list.length} รายการ`;
+  $("grid").innerHTML = list.length
+    ? list.map(cardHTML).join("")
+    : `<p class="empty">ไม่พบสินค้าที่ตรงกับ “${escapeHTML(filters.text)}” ลองคำอื่น หรือเลือกหมวด “ทั้งหมด”</p>`;
+}
+
+// เปลี่ยนสีบนการ์ด: วาดภาพใหม่เฉพาะใบนั้น (ไม่วาดทั้งหน้า โฟกัสจะได้ไม่หาย)
+function pickColor(id, index) {
+  chosenColor[id] = index;
+  const card = $("card-" + id);
   const p = findProduct(id);
-  const next = (cart[id] || 0) + change;
-  if (next <= 0) delete cart[id];               // เหลือ 0 = ลบออก
-  else cart[id] = Math.min(next, p.stock);      // ห้ามเกินสต็อก
-  save();
-  renderAll();
+  const c = p.colors[index];
+  card.querySelector(".card-art").innerHTML = ART.render(p.art, c.hex, p.artOptions, `${p.name} สี${c.name}`);
+  card.querySelector(".color-name").textContent = "สี" + c.name;
+  card.querySelectorAll("[data-swatch]").forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
 }
 
-// ลบสินค้าออกจากตะกร้าทั้งรายการ
-function removeItem(id) {
-  delete cart[id];
-  save();
-  renderAll();
+// อัปเดตเฉพาะปุ่มใส่ตะกร้าของสินค้านั้น
+function updateAddButton(id) {
+  const btn = document.querySelector(`[data-add="${id}"]`);
+  if (!btn) return;
+  const state = addButtonState(findProduct(id));
+  btn.disabled = state.disabled;
+  btn.textContent = state.label;
 }
 
-// คำนวณยอดทั้งหมด (แยกเป็นฟังก์ชันเดียว จะได้ใช้ทั้งในตะกร้าและหน้าชำระเงิน)
+/* ---------- 5) ตะกร้าสินค้า ---------- */
+function cartLines() {
+  return Object.entries(cart).map(([key, qty]) => {
+    const [id, ci] = key.split(":");
+    const product = findProduct(id);
+    return { key, product, color: product.colors[Number(ci)], qty };
+  });
+}
+
+// คำนวณยอดทั้งหมด (ใช้ทั้งในตะกร้าและหน้าชำระเงิน)
 function calcTotals() {
-  const lines = Object.entries(cart).map(([id, qty]) => ({ product: findProduct(id), qty }));
-  const count = lines.reduce((sum, l) => sum + l.qty, 0);
-  const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
+  const lines = cartLines();
+  const count = lines.reduce((s, l) => s + l.qty, 0);
+  const subtotal = lines.reduce((s, l) => s + l.product.price * l.qty, 0);
 
-  // ส่วนลดจากคูปอง
   let discount = 0;
   const c = COUPONS[couponCode];
   if (c && subtotal >= c.min) {
-    discount = c.type === "percent" ? Math.round(subtotal * c.value / 100) : c.value;
-    discount = Math.min(discount, subtotal); // ส่วนลดห้ามเกินยอดสินค้า
+    discount = c.type === "percent" ? Math.round((subtotal * c.value) / 100) : c.value;
+    if (c.max) discount = Math.min(discount, c.max); // เพดานส่วนลด
+    discount = Math.min(discount, subtotal);         // ส่วนลดห้ามเกินยอดสินค้า
   }
-
-  // ค่าส่ง: ไม่มีของ = 0, ยอดหลังลดถึงเกณฑ์ = ส่งฟรี
   const afterDiscount = subtotal - discount;
   const shipping = count === 0 || afterDiscount >= FREE_SHIP_MIN ? 0 : SHIPPING_FEE;
-
-  return { lines, count, subtotal, discount, shipping, total: afterDiscount + shipping };
+  return { lines, count, subtotal, discount, afterDiscount, shipping, total: afterDiscount + shipping };
 }
 
-// วาดตะกร้าในลิ้นชัก + ตัวเลขบนปุ่มตะกร้า
+function addToCart(id, ci, { open = false } = {}) {
+  const p = findProduct(id);
+  if (inCartCount(id) >= p.stock) {
+    toast(`${p.name} ครบจำนวนที่มีในสต็อกแล้ว`);
+    return;
+  }
+  const key = `${id}:${ci}`;
+  cart[key] = (cart[key] || 0) + 1;
+  save();
+  renderBadge();
+  updateAddButton(id);
+  if (open) openCart();
+  else toast(`เพิ่ม ${p.name} สี${p.colors[ci].name} ลงตะกร้าแล้ว`);
+}
+
+function changeQty(key, step) {
+  const id = key.split(":")[0];
+  const p = findProduct(id);
+  if (step > 0 && inCartCount(id) >= p.stock) return; // ห้ามเกินสต็อก
+  const next = (cart[key] || 0) + step;
+  if (next <= 0) delete cart[key];
+  else cart[key] = next;
+  afterCartChange(id);
+}
+
+function removeLine(key) {
+  delete cart[key];
+  afterCartChange(key.split(":")[0]);
+}
+
+function afterCartChange(id) {
+  save();
+  renderBadge();
+  updateAddButton(id);
+  keepFocus(renderCart);
+}
+
+// วาดตะกร้าใหม่แล้วคืนโฟกัสให้ปุ่มเดิม (คนใช้คีย์บอร์ดจะได้ไม่หลง)
+function keepFocus(render) {
+  const el = document.activeElement;
+  const attr = el && ["data-inc", "data-dec", "data-remove"].find(a => el.hasAttribute(a));
+  const selector = attr ? `[${attr}="${el.getAttribute(attr)}"]` : null;
+  render();
+  if (!selector) return;
+  const again = document.querySelector(selector);
+  if (again && !again.disabled) again.focus();
+  else $("closeCart").focus();
+}
+
+// ตัวเลขบนไอคอนตะกร้า
+function renderBadge() {
+  const { count } = calcTotals();
+  $("cartCount").hidden = count === 0;
+  $("cartCount").textContent = count > 99 ? "99+" : count;
+  $("openCart").setAttribute("aria-label", count ? `ตะกร้าสินค้า มี ${count} ชิ้น` : "ตะกร้าสินค้า ยังว่าง");
+}
+
 function renderCart() {
   const t = calcTotals();
-  $("cartCount").textContent = t.count;
+  $("drawerTitle").textContent = t.count ? `ตะกร้าสินค้า (${t.count})` : "ตะกร้าสินค้า";
 
   if (t.lines.length === 0) {
-    $("cartList").innerHTML = `<li class="empty">ตะกร้ายังว่างอยู่<br>เลือกสินค้าที่ชอบได้เลย</li>`;
+    $("cartList").innerHTML = `
+      <li class="cart-empty">
+        <p>ยังไม่มีสินค้าในตะกร้า</p>
+        <button class="btn btn-secondary" type="button" data-close-cart>เลือกซื้อสินค้า</button>
+      </li>`;
   } else {
-    $("cartList").innerHTML = t.lines.map(({ product: p, qty }) => `
-      <li class="line">
-        <div class="line-pic" style="--tile:${p.color}" aria-hidden="true">${p.emoji}</div>
-        <div class="line-info">
-          <strong>${p.name}</strong>
-          <span>${baht(p.price)} × ${qty} = ${baht(p.price * qty)}</span>
-          <div class="stepper">
-            <button class="btn" data-dec="${p.id}" aria-label="ลดจำนวน ${p.name}">−</button>
-            <span aria-live="polite">${qty}</span>
-            <button class="btn" data-inc="${p.id}" aria-label="เพิ่มจำนวน ${p.name}" ${qty >= p.stock ? "disabled" : ""}>+</button>
-            <button class="btn btn-ghost remove" data-remove="${p.id}">ลบ</button>
+    $("cartList").innerHTML = t.lines.map(l => {
+      const label = `${l.product.name} สี${l.color.name}`;
+      const full = inCartCount(l.product.id) >= l.product.stock;
+      return `
+        <li class="line">
+          <div class="line-art">${ART.render(l.product.art, l.color.hex, l.product.artOptions)}</div>
+          <div>
+            <p class="line-name">${l.product.name}</p>
+            <p class="line-color">สี${l.color.name}</p>
+            <p class="line-price">${baht(l.product.price * l.qty)}</p>
+            <div class="line-actions">
+              <div class="stepper">
+                <button type="button" data-dec="${l.key}" aria-label="ลดจำนวน ${label}">${icon("minus")}</button>
+                <output aria-live="polite" aria-label="จำนวน ${label}">${l.qty}</output>
+                <button type="button" data-inc="${l.key}" aria-label="เพิ่มจำนวน ${label}" ${full ? "disabled" : ""}>${icon("plus")}</button>
+              </div>
+              <button class="icon-btn remove-btn" type="button" data-remove="${l.key}" aria-label="ลบ ${label} ออกจากตะกร้า">${icon("trash")}</button>
+            </div>
           </div>
-        </div>
-      </li>`).join("");
+        </li>`;
+    }).join("");
   }
 
-  // ยอดสรุป
+  // แถบส่งฟรี: เต็มเมื่อยอดหลังลดถึงเกณฑ์ (ขยับด้วย transform ไม่ใช้ width จะได้ลื่น)
+  const left = FREE_SHIP_MIN - t.afterDiscount;
+  $("shipMeter").hidden = t.count === 0;
+  $("shipMeter").classList.toggle("is-done", left <= 0);
+  $("shipText").textContent = left > 0 ? `ซื้อเพิ่มอีก ${baht(left)} เพื่อรับสิทธิ์ส่งฟรี` : "ได้รับสิทธิ์ส่งฟรีแล้ว";
+  $("shipBar").style.transform = `scaleX(${Math.min(1, t.afterDiscount / FREE_SHIP_MIN)})`;
+
+  // สรุปยอด
   $("sumSubtotal").textContent = baht(t.subtotal);
-  $("sumDiscount").textContent = "-" + baht(t.discount);
-  $("sumShipping").textContent = t.shipping === 0 && t.count > 0 ? "ส่งฟรี" : baht(t.shipping);
+  $("sumDiscount").textContent = t.discount ? "−" + baht(t.discount) : baht(0);
+  $("sumShipping").textContent = t.count && t.shipping === 0 ? "ฟรี" : baht(t.shipping);
   $("sumTotal").textContent = baht(t.total);
   $("payTotal").textContent = baht(t.total);
-
-  // ข้อความบอกว่าอีกเท่าไรจะส่งฟรี (กระตุ้นยอดขาย)
-  const left = FREE_SHIP_MIN - (t.subtotal - t.discount);
-  $("shipHint").textContent = t.count > 0 && left > 0 ? `ซื้อเพิ่มอีก ${baht(left)} ส่งฟรี!` : "";
-
-  $("checkoutBtn").disabled = t.count === 0;
   $("cartFoot").hidden = t.count === 0;
   renderCouponMsg(t.subtotal);
 }
 
-// เรียกทุกครั้งที่ข้อมูลเปลี่ยน ให้หน้าจออัปเดตตรงกัน
-function renderAll() {
-  renderProducts();
-  renderCart();
-}
-
-// เปิด/ปิดลิ้นชักตะกร้า
+// เปิด/ปิดตะกร้า (ใช้ <dialog> ได้ระบบกัน Tab หลุด + ปุ่ม Esc ฟรี)
+const drawer = $("drawer");
 function openCart() {
-  $("drawer").classList.add("open");
-  $("drawer").setAttribute("aria-hidden", "false");
-  $("drawer").inert = false;
-  $("overlay").hidden = false;
-  document.body.style.overflow = "hidden"; // ล็อกไม่ให้หน้าหลังเลื่อน
-  $("closeCart").focus();
+  setMenu(false);
+  renderCart();
+  if (!drawer.open) drawer.showModal();
 }
-function closeCart() {
-  $("drawer").classList.remove("open");
-  $("drawer").setAttribute("aria-hidden", "true");
-  $("drawer").inert = true; // กันไม่ให้กด Tab เข้าไปในลิ้นชักที่ซ่อนอยู่
-  $("overlay").hidden = true;
-  document.body.style.overflow = "";
+function closeCart(after) {
+  if (!drawer.open) { if (after) after(); return; }
+  drawer.classList.add("is-closing");
+  // รอแอนิเมชันเลื่อนออกจบก่อนค่อยปิดจริง
+  // (ใช้ setTimeout ไม่ใช้ animationend เพราะถ้าผู้ใช้ปิดแอนิเมชัน event จะไม่เกิด)
+  setTimeout(() => {
+    drawer.classList.remove("is-closing");
+    drawer.close();
+    if (after) after();
+  }, reduceMotion.matches ? 0 : 200);
 }
 
-// ข้อความเด้งมุมจอ
+// ข้อความแจ้งเตือนด้านล่าง
 let toastTimer;
-function toast(msg) {
-  $("toast").textContent = msg;
+function toast(message) {
+  $("toastText").textContent = message;
   $("toast").classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 1800);
+  toastTimer = setTimeout(() => $("toast").classList.remove("show"), 2400);
 }
 
-/* ---------- 5) คูปองส่วนลด ---------- */
+/* ---------- 6) คูปองส่วนลด ---------- */
 function applyCoupon(raw) {
   const code = raw.trim().toUpperCase();
   if (!code) return;
   if (!COUPONS[code]) {
-    $("couponMsg").textContent = "ไม่พบโค้ดนี้";
-    $("couponMsg").className = "coupon-msg bad";
-    return;
+    couponError = `ไม่พบโค้ด ${code}`;
+  } else {
+    couponCode = code;
+    couponError = "";
+    save();
   }
-  couponCode = code;
-  save();
   renderCart();
 }
 
-// แสดงสถานะคูปองใต้ช่องกรอก
 function renderCouponMsg(subtotal) {
-  const c = COUPONS[couponCode];
   const msg = $("couponMsg");
-  if (!c) { msg.textContent = ""; return; }
-  if (subtotal < c.min) {
-    msg.textContent = `${couponCode}: ต้องซื้อครบ ${baht(c.min)} ก่อน`;
-    msg.className = "coupon-msg bad";
+  const c = COUPONS[couponCode];
+  if (couponError) {
+    msg.className = "coupon-msg is-bad";
+    msg.innerHTML = `${icon("alert")}<span>${escapeHTML(couponError)}</span>`;
+  } else if (!c) {
+    msg.className = "coupon-msg";
+    msg.innerHTML = "";
+  } else if (subtotal < c.min) {
+    msg.className = "coupon-msg is-bad";
+    msg.innerHTML = `${icon("alert")}<span>โค้ด ${couponCode} ใช้ได้เมื่อซื้อครบ ${baht(c.min)}</span>
+      <button class="link-btn" type="button" data-clear-coupon>เอาออก</button>`;
   } else {
-    msg.innerHTML = `ใช้โค้ด <b>${couponCode}</b> แล้ว (${c.label}) <button class="link" id="clearCoupon">ยกเลิก</button>`;
-    msg.className = "coupon-msg good";
+    msg.className = "coupon-msg is-good";
+    msg.innerHTML = `${icon("check")}<span>ใช้โค้ด ${couponCode} แล้ว · ${c.label}</span>
+      <button class="link-btn" type="button" data-clear-coupon>เอาออก</button>`;
   }
 }
 
-/* ---------- 6) ชำระเงินจำลอง ---------- */
-const dialog = $("checkout");
+/* ---------- 7) ชำระเงินจำลอง ---------- */
+const checkout = $("checkout");
 const form = $("checkoutForm");
 
 // ตรวจข้อมูลในฟอร์ม คืนค่า true ถ้าถูกต้องทั้งหมด
 function validate() {
   const data = Object.fromEntries(new FormData(form));
-  const phone = (data.phone || "").replace(/[\s-]/g, ""); // ตัดช่องว่างและขีดออก
+  const phone = (data.phone || "").replace(/[\s-]/g, ""); // ตัดช่องว่างและขีด
   const checks = {
     name: data.name.trim().length > 1,
-    phone: /^0\d{8,9}$/.test(phone),   // ขึ้นต้นด้วย 0 และยาว 9-10 หลัก
+    phone: /^0\d{8,9}$/.test(phone),   // ขึ้นต้นด้วย 0 ยาว 9-10 หลัก
     address: data.address.trim().length > 5,
   };
-  // โชว์/ซ่อนข้อความผิดพลาดใต้แต่ละช่อง
   for (const [name, ok] of Object.entries(checks)) {
-    form.querySelector(`.err[data-for="${name}"]`).classList.toggle("show", !ok);
-    form.elements[name].setAttribute("aria-invalid", String(!ok));
+    const field = form.elements[name];
+    field.closest(".field").classList.toggle("has-error", !ok);
+    field.setAttribute("aria-invalid", String(!ok));
   }
-  // โฟกัสช่องแรกที่ผิด
   const firstBad = Object.keys(checks).find(k => !checks[k]);
-  if (firstBad) form.elements[firstBad].focus();
+  if (firstBad) form.elements[firstBad].focus(); // พาไปช่องแรกที่ผิด
   return !firstBad;
 }
 
-// สร้างหมายเลขคำสั่งซื้อ เช่น LM-251202-4821
+// หมายเลขคำสั่งซื้อ เช่น LM-261202-4821
 function makeOrderNo() {
   const d = new Date();
   const ymd = String(d.getFullYear()).slice(2) +
@@ -293,120 +507,165 @@ function makeOrderNo() {
 }
 
 form.addEventListener("submit", e => {
-  e.preventDefault(); // ไม่ส่งฟอร์มไปไหนจริง ๆ
+  e.preventDefault(); // ไม่ส่งข้อมูลไปไหนจริง ๆ
   if (!validate()) return;
 
   const t = calcTotals();
   const pay = new FormData(form).get("pay");
+  const row = (label, value, cls = "") => `<div class="receipt-row ${cls}"><span>${label}</span><span>${value}</span></div>`;
 
-  // ใบสรุปคำสั่งซื้อ
   $("orderNo").textContent = makeOrderNo();
-  $("receipt").innerHTML = `
-    <ul>${t.lines.map(l => `<li><span>${l.product.name} × ${l.qty}</span><span>${baht(l.product.price * l.qty)}</span></li>`).join("")}</ul>
-    ${t.discount ? `<p><span>ส่วนลด</span><span>-${baht(t.discount)}</span></p>` : ""}
-    <p><span>ค่าจัดส่ง</span><span>${t.shipping ? baht(t.shipping) : "ส่งฟรี"}</span></p>
-    <p class="total"><span>ยอดรวม</span><span>${baht(t.total)}</span></p>
-    <p class="muted">ชำระโดย: ${pay}</p>`;
+  $("receipt").innerHTML =
+    t.lines.map(l => row(`${l.product.name} สี${l.color.name} × ${l.qty}`, baht(l.product.price * l.qty))).join("") +
+    (t.discount ? row(`ส่วนลด ${couponCode}`, "−" + baht(t.discount)) : "") +
+    row("ค่าจัดส่ง", t.shipping ? baht(t.shipping) : "ฟรี") +
+    row("ยอดรวม", baht(t.total), "receipt-total") +
+    `<p class="receipt-meta">ชำระโดย ${pay}</p>`;
 
   form.hidden = true;
   $("success").hidden = false;
+  checkout.querySelector(".success .btn").focus();
 
   // ล้างตะกร้าหลังสั่งซื้อ
   cart = {};
   couponCode = "";
+  couponError = "";
   save();
-  renderAll();
+  renderBadge();
+  renderProducts();
 });
 
-// เมื่อปิดหน้าต่าง: รีเซ็ตกลับเป็นขั้นที่ 1
-dialog.addEventListener("close", () => {
+// ปิดหน้าต่างแล้วรีเซ็ตกลับเป็นขั้นที่ 1
+checkout.addEventListener("close", () => {
   form.reset();
   form.hidden = false;
   $("success").hidden = true;
-  form.querySelectorAll(".err").forEach(el => el.classList.remove("show"));
+  form.querySelectorAll(".field").forEach(f => f.classList.remove("has-error"));
+  form.querySelectorAll("[aria-invalid]").forEach(f => f.removeAttribute("aria-invalid"));
+});
+// คลิกนอกกรอบหน้าต่าง (พื้นมืด) = ปิด
+// ต้องเช็กพิกัดด้วย เพราะคลิกโดนขอบใน (padding) ของ dialog ก็นับเป็นตัว dialog เหมือนกัน
+function clickedBackdrop(dialog, e) {
+  if (e.target !== dialog) return false;
+  const r = dialog.getBoundingClientRect();
+  return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+}
+checkout.addEventListener("click", e => {
+  if (clickedBackdrop(checkout, e) || e.target.closest("[data-close]")) checkout.close();
 });
 
-/* ---------- ผูกเหตุการณ์ (event) กับปุ่มต่าง ๆ ---------- */
+/* ---------- 8) ผูกปุ่มและเริ่มต้นหน้า ---------- */
 
-// ช่องค้นหา: กรองทันทีที่พิมพ์
-$("search").addEventListener("input", e => {
-  filters.text = e.target.value;
-  renderProducts();
-});
-
-// เลือกการเรียงลำดับ
-$("sort").addEventListener("change", e => {
-  filters.sort = e.target.value;
-  renderProducts();
-});
-
-// กดปุ่มหมวดหมู่ (ใช้ event delegation: ผูกที่กล่องแม่ครั้งเดียว)
-$("cats").addEventListener("click", e => {
-  const btn = e.target.closest("[data-cat]");
-  if (!btn) return;
-  filters.category = btn.dataset.cat;
-  renderCategories();
-  renderProducts();
-});
-
-// กด "ใส่ตะกร้า" บนการ์ดสินค้า
-$("grid").addEventListener("click", e => {
-  const btn = e.target.closest("[data-add]");
-  if (!btn) return;
-  changeQty(btn.dataset.add, 1);
-  toast(`เพิ่ม "${findProduct(btn.dataset.add).name}" ลงตะกร้าแล้ว`);
-  // ขยับปุ่มตะกร้าให้รู้ว่ามีของเข้า
-  $("openCart").classList.remove("bump");
-  void $("openCart").offsetWidth; // บังคับให้เบราว์เซอร์เริ่มแอนิเมชันใหม่
-  $("openCart").classList.add("bump");
-});
-
-// ปุ่ม + − ลบ ในตะกร้า
-$("cartList").addEventListener("click", e => {
-  const t = e.target.closest("button");
-  if (!t) return;
-  if (t.dataset.inc) changeQty(t.dataset.inc, 1);
-  if (t.dataset.dec) changeQty(t.dataset.dec, -1);
-  if (t.dataset.remove) removeItem(t.dataset.remove);
-});
-
-// คูปอง
-$("couponForm").addEventListener("submit", e => {
+// ลิงก์หมวด (เมนู/การ์ดหมวด/ท้ายหน้า): ใช้ event delegation ผูกครั้งเดียวทั้งหน้า
+document.addEventListener("click", e => {
+  const link = e.target.closest('a[href^="#cat-"]');
+  if (!link) return;
   e.preventDefault();
-  applyCoupon($("couponInput").value);
-  $("couponInput").value = "";
+  setMenu(false);
+  goToCategory(link.getAttribute("href").slice(5));
 });
-$("couponMsg").addEventListener("click", e => {
-  if (e.target.id === "clearCoupon") {
-    couponCode = "";
-    save();
-    renderCart();
+window.addEventListener("hashchange", applyHash);
+
+// เมนูมือถือ + ค้นหา
+$("menuBtn").addEventListener("click", () => setMenu($("mobileMenu").hidden));
+$("searchBtn").addEventListener("click", () => {
+  setMenu(false);
+  $("catalog").scrollIntoView({ behavior: scrollMode() });
+  $("search").focus({ preventScroll: true });
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("mobileMenu").hidden) {
+    setMenu(false);
+    $("menuBtn").focus();
   }
 });
 
-// เปิด/ปิดตะกร้า
+// สไลด์
+$("heroPrev").addEventListener("click", () => { showSlide(hero.index - 1); startAuto(); });
+$("heroNext").addEventListener("click", () => { showSlide(hero.index + 1); startAuto(); });
+$("heroPause").addEventListener("click", () => setPaused(!hero.paused));
+$("heroDots").addEventListener("click", e => {
+  const dot = e.target.closest("[data-slide]");
+  if (dot) { showSlide(Number(dot.dataset.slide)); startAuto(); }
+});
+// หยุดชั่วคราวเมื่อเมาส์ชี้หรือโฟกัสอยู่ในแบนเนอร์ (อ่านทัน กดทัน)
+const holdHero = holding => { hero.holding = holding; startAuto(); };
+$("hero").addEventListener("mouseenter", () => holdHero(true));
+$("hero").addEventListener("mouseleave", () => holdHero(false));
+$("hero").addEventListener("focusin", () => holdHero(true));
+$("hero").addEventListener("focusout", e => { if (!$("hero").contains(e.relatedTarget)) holdHero(false); });
+$("heroTrack").addEventListener("click", e => {
+  const buy = e.target.closest("[data-buy]");
+  if (buy) addToCart(buy.dataset.buy, Number(buy.dataset.color), { open: true });
+
+  // "ดูทุกสี": เลื่อนไปที่การ์ดของรุ่นนั้น (ถ้าถูกกรองซ่อนอยู่ ให้ล้างตัวกรองก่อน)
+  const show = e.target.closest("[data-show]");
+  if (show) {
+    e.preventDefault();
+    if (!$("card-" + show.dataset.show)) {
+      filters.text = "";
+      $("search").value = "";
+      goToCategory("all", false);
+    }
+    const card = $("card-" + show.dataset.show);
+    card.scrollIntoView({ behavior: scrollMode(), block: "center" });
+    const firstSwatch = card.querySelector("button.swatch");
+    if (firstSwatch) firstSwatch.focus({ preventScroll: true });
+  }
+});
+
+// ตัวกรอง
+$("tabs").addEventListener("click", e => {
+  const tab = e.target.closest("[data-cat]");
+  if (tab) goToCategory(tab.dataset.cat, false);
+});
+$("search").addEventListener("input", e => { filters.text = e.target.value; renderProducts(); });
+$("sort").addEventListener("change", e => { filters.sort = e.target.value; renderProducts(); });
+
+// การ์ดสินค้า: เลือกสี / ใส่ตะกร้า
+$("grid").addEventListener("click", e => {
+  const sw = e.target.closest("[data-swatch]");
+  if (sw) { pickColor(sw.dataset.swatch, Number(sw.dataset.index)); return; }
+  const add = e.target.closest("[data-add]");
+  if (add) addToCart(add.dataset.add, chosenColor[add.dataset.add] || 0);
+});
+
+// ตะกร้า
 $("openCart").addEventListener("click", openCart);
-$("closeCart").addEventListener("click", closeCart);
-$("overlay").addEventListener("click", closeCart);
-document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && $("drawer").classList.contains("open")) closeCart();
+$("closeCart").addEventListener("click", () => closeCart());
+drawer.addEventListener("cancel", e => { e.preventDefault(); closeCart(); }); // ปุ่ม Esc
+drawer.addEventListener("click", e => {
+  if (clickedBackdrop(drawer, e) || e.target.closest("[data-close-cart]")) closeCart(); // คลิกพื้นมืดด้านนอก
+  const btn = e.target.closest("button");
+  if (!btn) return;
+  if (btn.dataset.inc) changeQty(btn.dataset.inc, 1);
+  if (btn.dataset.dec) changeQty(btn.dataset.dec, -1);
+  if (btn.dataset.remove) removeLine(btn.dataset.remove);
+  if (btn.hasAttribute("data-clear-coupon")) {
+    couponCode = "";
+    couponError = "";
+    save();
+    renderCart();
+    $("couponInput").focus();
+  }
 });
+$("couponForm").addEventListener("submit", e => {
+  e.preventDefault();
+  applyCoupon($("couponInput").value);
+  if (!couponError) $("couponInput").value = "";
+});
+$("couponInput").addEventListener("input", () => {
+  if (couponError) { couponError = ""; renderCouponMsg(calcTotals().subtotal); }
+});
+$("checkoutBtn").addEventListener("click", () => closeCart(() => checkout.showModal()));
 
-// ไปหน้าชำระเงิน
-$("checkoutBtn").addEventListener("click", () => {
-  closeCart();
-  dialog.showModal();
-});
-// ปุ่มที่มี data-close ในหน้าต่างชำระเงิน = ปิดหน้าต่าง
-dialog.addEventListener("click", e => {
-  if (e.target.closest("[data-close]")) dialog.close();
-});
-
-/* ---------- เริ่มต้นหน้า ---------- */
-// ลบสินค้าที่อาจถูกลบออกจาก products.js ไปแล้วแต่ยังค้างในตะกร้าเก่า
-for (const id of Object.keys(cart)) {
-  if (!findProduct(id)) delete cart[id];
-}
-$("drawer").inert = true;
-renderCategories();
-renderAll();
+// เริ่มต้น
+renderNav();
+renderHero();
+renderTabs();
+renderProducts();
+renderBadge();
+applyHash();
+startAuto();
+$("heroPause").setAttribute("aria-label", hero.paused ? "เลื่อนอัตโนมัติต่อ" : "หยุดเลื่อนอัตโนมัติ");
+$("heroPause").querySelector("use").setAttribute("href", hero.paused ? "#i-play" : "#i-pause");
