@@ -265,11 +265,13 @@ function cardHTML(p) {
       <p class="color-name">สี${color.name}</p>
       <h3>${p.name}</h3>
       <p class="spec">${p.spec}</p>
-      <button class="detail-link" type="button" data-detail="${p.id}">ดูสเปกและรายละเอียด</button>
       <p class="rating">${ratingHTML(p)}</p>
       <div class="price-row">${priceHTML(p)}</div>
       <p class="save">${notesHTML(p)}</p>
-      <button class="btn btn-primary" type="button" data-add="${p.id}" ${btn.disabled ? "disabled" : ""}>${btn.label}</button>
+      <div class="card-actions">
+        <button class="btn btn-secondary" type="button" data-detail="${p.id}">ดูรายละเอียด</button>
+        <button class="btn btn-primary" type="button" data-add="${p.id}" ${btn.disabled ? "disabled" : ""}>${btn.label}</button>
+      </div>
     </article>`;
 }
 
