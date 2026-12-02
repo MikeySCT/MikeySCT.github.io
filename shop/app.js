@@ -127,7 +127,7 @@ function renderHero() {
             <p class="slide-price">${baht(p.price)}${p.oldPrice ? `<s>${baht(p.oldPrice)}</s>` : ""}</p>
             <div class="slide-actions">
               <button class="btn btn-primary" type="button" data-buy="${p.id}" data-color="${s.color}">ซื้อเลย</button>
-              <a class="btn btn-secondary" href="#card-${p.id}" data-show="${p.id}">ดูทุกสี</a>
+              <button class="btn btn-secondary" type="button" data-detail="${p.id}" data-color="${s.color}">ดูรายละเอียด</button>
             </div>
           </div>
           <div class="slide-art"><div class="parallax-layer">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div></div>
@@ -175,15 +175,19 @@ function renderTabs() {
   ).join("");
 }
 
+// สินค้านี้ตรงกับคำค้นไหม (ดูจากชื่อ สเปกสั้น และชื่อหมวด) ใช้ทั้งช่องค้นหาในรายการและแผงค้นหาด้านบน
+function matchesText(p, raw) {
+  const text = raw.trim().toLowerCase();
+  return text === "" ||
+    p.name.toLowerCase().includes(text) ||
+    p.spec.toLowerCase().includes(text) ||
+    catName(p.category).includes(text);
+}
+
 // คืนรายการสินค้าที่ผ่านตัวกรองและเรียงแล้ว
 function visibleProducts() {
-  const text = filters.text.trim().toLowerCase();
   const list = PRODUCTS.filter(p =>
-    (filters.category === "all" || p.category === filters.category) &&
-    (text === "" ||
-      p.name.toLowerCase().includes(text) ||
-      p.spec.toLowerCase().includes(text) ||
-      catName(p.category).includes(text))
+    (filters.category === "all" || p.category === filters.category) && matchesText(p, filters.text)
   );
   const sorters = {
     featured: () => 0,                          // ตามลำดับใน products.js
@@ -208,6 +212,39 @@ function addButtonState(p) {
   return { label: "ใส่ตะกร้า", disabled: false };
 }
 
+/* ชิ้นส่วน HTML ที่การ์ดกับหน้ารายละเอียดใช้ร่วมกัน */
+// จุดเลือกสี: มีสีเดียวก็ยังแสดงจุด (กดไม่ได้) ให้การ์ดทุกใบสูงเท่ากัน
+function swatchesHTML(p) {
+  const ci = chosenColor[p.id] || 0;
+  return p.colors.length > 1
+    ? p.colors.map((c, i) =>
+        `<button class="swatch" type="button" data-swatch="${p.id}" data-index="${i}" aria-label="สี${c.name}" aria-pressed="${i === ci}" style="--sw:${c.hex}"><span></span></button>`
+      ).join("")
+    : `<span class="swatch is-static" style="--sw:${p.colors[0].hex}"><span></span></span>`;
+}
+const ratingHTML = p =>
+  `${icon("star")} ${p.rating.toFixed(1)} <span>(${p.reviews.toLocaleString("th-TH")} รีวิว)</span>`;
+const priceHTML = p =>
+  `<span class="price">${baht(p.price)}</span>${p.oldPrice ? `<s class="price-old">${baht(p.oldPrice)}</s>` : ""}`;
+function notesHTML(p) {
+  const notes = [];
+  if (p.oldPrice) notes.push(`<span>ประหยัด ${baht(p.oldPrice - p.price)}</span>`);
+  if (p.stock > 0 && p.stock <= 5) notes.push(`<span class="stock-note">เหลือ ${p.stock} ชิ้น</span>`);
+  return notes.join("");
+}
+
+// ภาพเก่าจางออก ภาพใหม่จางเข้า (ซ้อนกันชั่วครู่ แล้วลบภาพเก่าทิ้ง)
+function swapArt(holder, html) {
+  holder.querySelectorAll(".art").forEach(old => {
+    if (reduceMotion.matches) { old.remove(); return; }
+    old.classList.add("art-out");
+    old.setAttribute("aria-hidden", "true");
+    setTimeout(() => old.remove(), 350);
+  });
+  holder.insertAdjacentHTML("beforeend", html);
+  holder.lastElementChild.classList.add("art-in");
+}
+
 function cardHTML(p) {
   const ci = chosenColor[p.id] || 0;
   const color = p.colors[ci];
@@ -220,31 +257,18 @@ function cardHTML(p) {
   else if (p.oldPrice) flag = `<span class="flag flag-sale">ลด ${Math.round((1 - p.price / p.oldPrice) * 100)}%</span>`;
   else if (p.isNew) flag = `<span class="flag flag-new">ใหม่</span>`;
 
-  // จุดเลือกสี: มีสีเดียวก็ยังแสดงจุด (กดไม่ได้) ให้การ์ดทุกใบสูงเท่ากัน
-  const swatches = p.colors.length > 1
-    ? p.colors.map((c, i) =>
-        `<button class="swatch" type="button" data-swatch="${p.id}" data-index="${i}" aria-label="สี${c.name}" aria-pressed="${i === ci}" style="--sw:${c.hex}"><span></span></button>`
-      ).join("")
-    : `<span class="swatch is-static" style="--sw:${color.hex}"><span></span></span>`;
-
-  const notes = [];
-  if (p.oldPrice) notes.push(`<span>ประหยัด ${baht(p.oldPrice - p.price)}</span>`);
-  if (!soldOut && p.stock <= 5) notes.push(`<span class="stock-note">เหลือ ${p.stock} ชิ้น</span>`);
-
   return `
     <article class="card${soldOut ? " is-out" : ""}" id="card-${p.id}">
       ${flag}
-      <div class="card-art">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div>
-      <div class="swatches" role="group" aria-label="เลือกสี ${p.name}">${swatches}</div>
+      <div class="card-art" role="button" tabindex="0" data-detail="${p.id}" aria-label="ดูรายละเอียด ${p.name}">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div>
+      <div class="swatches" role="group" aria-label="เลือกสี ${p.name}">${swatchesHTML(p)}</div>
       <p class="color-name">สี${color.name}</p>
       <h3>${p.name}</h3>
       <p class="spec">${p.spec}</p>
-      <p class="rating">${icon("star")} ${p.rating.toFixed(1)} <span>(${p.reviews.toLocaleString("th-TH")} รีวิว)</span></p>
-      <div class="price-row">
-        <span class="price">${baht(p.price)}</span>
-        ${p.oldPrice ? `<s class="price-old">${baht(p.oldPrice)}</s>` : ""}
-      </div>
-      <p class="save">${notes.join("")}</p>
+      <button class="detail-link" type="button" data-detail="${p.id}">ดูสเปกและรายละเอียด</button>
+      <p class="rating">${ratingHTML(p)}</p>
+      <div class="price-row">${priceHTML(p)}</div>
+      <p class="save">${notesHTML(p)}</p>
       <button class="btn btn-primary" type="button" data-add="${p.id}" ${btn.disabled ? "disabled" : ""}>${btn.label}</button>
     </article>`;
 }
@@ -259,28 +283,27 @@ function renderProducts() {
   reveal($("grid").querySelectorAll(".card"));
 }
 
-// เปลี่ยนสีบนการ์ด: วาดภาพใหม่เฉพาะใบนั้น (ไม่วาดทั้งหน้า โฟกัสจะได้ไม่หาย)
+// เปลี่ยนสี: วาดภาพใหม่เฉพาะที่จำเป็น (ไม่วาดทั้งหน้า โฟกัสจะได้ไม่หาย)
+// อัปเดตทั้งการ์ดในรายการ และหน้ารายละเอียด (ถ้าเปิดสินค้าชิ้นเดียวกันอยู่) ให้สีตรงกัน
 function pickColor(id, index) {
   chosenColor[id] = index;
-  const card = $("card-" + id);
   const p = findProduct(id);
   const c = p.colors[index];
-  // ภาพเก่าจางออก ภาพใหม่จางเข้า (ซ้อนกันชั่วครู่ แล้วลบภาพเก่าทิ้ง)
-  const holder = card.querySelector(".card-art");
-  holder.querySelectorAll(".art").forEach(old => {
-    if (reduceMotion.matches) { old.remove(); return; }
-    old.classList.add("art-out");
-    old.setAttribute("aria-hidden", "true");
-    setTimeout(() => old.remove(), 350);
-  });
-  holder.insertAdjacentHTML("beforeend", ART.render(p.art, c.hex, p.artOptions, `${p.name} สี${c.name}`));
-  holder.lastElementChild.classList.add("art-in");
-  card.querySelector(".color-name").textContent = "สี" + c.name;
-  card.querySelectorAll("[data-swatch]").forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+  const art = () => ART.render(p.art, c.hex, p.artOptions, `${p.name} สี${c.name}`);
+  const targets = [];
+  const card = $("card-" + id); // อาจไม่มี ถ้าการ์ดถูกกรองซ่อนอยู่
+  if (card) targets.push([card, card.querySelector(".card-art")]);
+  if (detail.open && detailId === id) targets.push([detail, $("detailArt")]);
+  for (const [box, holder] of targets) {
+    swapArt(holder, art());
+    box.querySelector(".color-name").textContent = "สี" + c.name;
+    box.querySelectorAll(`[data-swatch="${id}"]`).forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
+  }
 }
 
 // อัปเดตเฉพาะปุ่มใส่ตะกร้าของสินค้านั้น
 function updateAddButton(id) {
+  if (detailId === id) updateDetailButton(); // หน้ารายละเอียดของสินค้าชิ้นนี้ก็ต้องอัปเดตด้วย
   const btn = document.querySelector(`[data-add="${id}"]`);
   if (!btn) return;
   const state = addButtonState(findProduct(id));
@@ -315,7 +338,8 @@ function calcTotals() {
   return { lines, count, subtotal, discount, afterDiscount, shipping, total: afterDiscount + shipping };
 }
 
-function addToCart(id, ci, { open = false } = {}) {
+// open = เปิดตะกร้าทันที, silent = ไม่ต้องแสดงข้อความแจ้งเตือนด้านล่าง
+function addToCart(id, ci, { open = false, silent = false } = {}) {
   const p = findProduct(id);
   if (inCartCount(id) >= p.stock) {
     toast(`${p.name} ครบจำนวนที่มีในสต็อกแล้ว`);
@@ -327,7 +351,7 @@ function addToCart(id, ci, { open = false } = {}) {
   renderBadge();
   updateAddButton(id);
   if (open) openCart();
-  else toast(`เพิ่ม ${p.name} สี${p.colors[ci].name} ลงตะกร้าแล้ว`);
+  else if (!silent) toast(`เพิ่ม ${p.name} สี${p.colors[ci].name} ลงตะกร้าแล้ว`);
 }
 
 function changeQty(key, step) {
@@ -655,11 +679,15 @@ function setupParallax() {
     ticking = true;
     requestAnimationFrame(() => { // อัปเดตไม่เกินเฟรมละครั้ง เครื่องช้าก็ยังลื่น
       ticking = false;
-      // วัดว่าแผ่นเนื้อหาเลื่อนขึ้นมาทับแบนเนอร์ไปกี่ส่วนแล้ว (0 = ยังไม่ทับ, 1 = ทับมิด)
       const hero = heroEl.getBoundingClientRect();
-      const covered = hero.bottom - sheet.getBoundingClientRect().top;
-      const progress = Math.min(1, Math.max(0, covered / hero.height));
-      heroEl.style.setProperty("--scroll", progress.toFixed(3));
+      const buffer = parseFloat(getComputedStyle(sheet).marginTop) || 0; // ระยะฟรี (--free-scroll ใน CSS)
+      // gap = ระยะห่างระหว่างขอบล่างแบนเนอร์กับขอบบนแผ่นเนื้อหา
+      //   gap = buffer → ยังไม่เริ่มเลื่อน, gap = 0 → ระยะฟรีหมดพอดี, gap ติดลบ → แผ่นเริ่มทับแบนเนอร์
+      const gap = sheet.getBoundingClientRect().top - hero.bottom;
+      const free = buffer ? Math.min(1, Math.max(0, 1 - gap / buffer)) : 1;   // 0 → 1 ระหว่างระยะฟรี
+      const cover = Math.min(1, Math.max(0, -gap / hero.height));            // 0 → 1 ระหว่างโดนทับ
+      heroEl.style.setProperty("--free", free.toFixed(3));
+      heroEl.style.setProperty("--scroll", cover.toFixed(3));
     });
   };
   window.addEventListener("scroll", onScroll, { passive: true });
@@ -679,6 +707,126 @@ function setupParallax() {
   }
 }
 
+/* ---------- 7.6) แผงค้นหาด้านบน (สไลด์ลงมา + ผลลัพธ์ทันทีระหว่างพิมพ์) ---------- */
+const searchPanel = $("searchPanel");
+const POPULAR_TERMS = ["Lumen", "นาฬิกา", "หูฟัง", "แล็ปท็อป", "ทีวี", "ชาร์จ"]; // คำค้นยอดนิยม (แก้ได้)
+
+function setSearch(open) {
+  if (open === !searchPanel.hidden) return;
+  setMenu(false);
+  searchPanel.hidden = !open;
+  $("searchScrim").hidden = !open;
+  $("searchBtn").setAttribute("aria-expanded", String(open));
+  if (open) {
+    animateOnce(searchPanel, "is-open"); // เล่นแอนิเมชันสไลด์ทุกครั้งที่เปิด
+    renderSearchResults();
+    $("headerSearch").focus();
+  } else if (searchPanel.contains(document.activeElement)) {
+    $("searchBtn").focus(); // ปิดแล้วคืนโฟกัสให้ปุ่มแว่นขยาย
+  }
+}
+
+// ทำตัวหนังสือส่วนที่ตรงกับคำค้นให้เป็นสีเน้น
+function highlight(name, q) {
+  const i = name.toLowerCase().indexOf(q.toLowerCase());
+  if (!q || i < 0) return escapeHTML(name);
+  return escapeHTML(name.slice(0, i)) + `<mark>${escapeHTML(name.slice(i, i + q.length))}</mark>` + escapeHTML(name.slice(i + q.length));
+}
+
+function renderSearchResults() {
+  const q = $("headerSearch").value.trim();
+  const box = $("searchResults");
+  if (!q) {
+    box.innerHTML = `
+      <p class="search-label">คำค้นยอดนิยม</p>
+      <div class="search-chips">${POPULAR_TERMS.map(t => `<button class="tab" type="button" data-term="${t}">${t}</button>`).join("")}</div>`;
+    return;
+  }
+  const found = PRODUCTS.filter(p => matchesText(p, q));
+  if (!found.length) {
+    box.innerHTML = `<p class="search-empty">ไม่พบสินค้าที่ตรงกับ “${escapeHTML(q)}”</p>`;
+    return;
+  }
+  box.innerHTML = `
+    <p class="search-label">พบ ${found.length} รายการ</p>
+    <ul class="result-list">${found.slice(0, 5).map(p => `
+      <li>
+        <button class="result-item" type="button" data-result="${p.id}">
+          <span class="result-art">${ART.render(p.art, p.colors[chosenColor[p.id] || 0].hex, p.artOptions)}</span>
+          <span><strong>${highlight(p.name, q)}</strong><small>${catName(p.category)} · ${p.spec}</small></span>
+          <span class="result-price">${baht(p.price)}</span>
+        </button>
+      </li>`).join("")}
+    </ul>
+    ${found.length > 5 ? `<button class="btn btn-secondary search-all" type="button" data-search-all>ดูผลทั้งหมด ${found.length} รายการ</button>` : ""}`;
+}
+
+// ใช้คำค้นกับรายการสินค้าทั้งหมด แล้วเลื่อนลงไปดู
+function showAllResults() {
+  const q = $("headerSearch").value.trim();
+  filters.text = q;
+  $("search").value = q;
+  setSearch(false);
+  goToCategory("all");
+}
+
+/* ---------- 7.7) หน้าต่างรายละเอียดสินค้า ---------- */
+const detail = $("detail");
+let detailId = null; // รหัสสินค้าที่เปิดดูอยู่
+
+function openDetail(id) {
+  setSearch(false);
+  detailId = id;
+  const p = findProduct(id);
+  const info = DETAILS[id] || { about: p.spec, specs: [] };
+  const c = p.colors[chosenColor[id] || 0];
+
+  $("detailArt").innerHTML = ART.render(p.art, c.hex, p.artOptions, `${p.name} สี${c.name}`);
+  $("detailSwatches").innerHTML = swatchesHTML(p);
+  $("detailSwatches").setAttribute("aria-label", `เลือกสี ${p.name}`);
+  $("detailColor").textContent = "สี" + c.name;
+  $("detailCat").textContent = catName(p.category);
+  $("detailName").textContent = p.name;
+  $("detailAbout").textContent = info.about;
+  $("detailRating").innerHTML = ratingHTML(p);
+  $("detailPrice").innerHTML = priceHTML(p);
+  $("detailSave").innerHTML = notesHTML(p);
+  $("detailSpecs").innerHTML = info.specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("");
+  $("detailBuyPrice").textContent = baht(p.price);
+  updateDetailButton();
+
+  if (!detail.open) detail.showModal();
+  detail.querySelector(".detail-inner").scrollTop = 0;
+  detail.querySelector(".detail-info").scrollTop = 0;
+}
+
+function updateDetailButton() {
+  if (!detailId) return;
+  const state = addButtonState(findProduct(detailId));
+  $("detailAdd").disabled = state.disabled;
+  $("detailAdd").textContent = state.label;
+}
+
+function closeDetail() {
+  if (!detail.open) return;
+  detail.classList.add("is-closing");
+  // รอแอนิเมชันปิดจบก่อน (ใช้ setTimeout เผื่อผู้ใช้ปิดแอนิเมชันไว้)
+  setTimeout(() => {
+    detail.classList.remove("is-closing");
+    detail.close();
+  }, reduceMotion.matches ? 0 : 280);
+}
+
+// ใส่ตะกร้าจากหน้ารายละเอียด: บอกผลบนปุ่มเอง (ข้อความแจ้งเตือนด้านล่างจะโดนหน้าต่างบัง)
+function addFromDetail() {
+  const before = inCartCount(detailId);
+  addToCart(detailId, chosenColor[detailId] || 0, { silent: true });
+  if (inCartCount(detailId) > before) {
+    $("detailAdd").innerHTML = `${icon("check")} เพิ่มลงตะกร้าแล้ว`;
+    setTimeout(updateDetailButton, 1400);
+  }
+}
+
 /* ---------- 8) ผูกปุ่มและเริ่มต้นหน้า ---------- */
 
 // ลิงก์หมวด (เมนู/การ์ดหมวด/ท้ายหน้า): ใช้ event delegation ผูกครั้งเดียวทั้งหน้า
@@ -693,13 +841,26 @@ window.addEventListener("hashchange", applyHash);
 
 // เมนูมือถือ + ค้นหา
 $("menuBtn").addEventListener("click", () => setMenu($("mobileMenu").hidden));
-$("searchBtn").addEventListener("click", () => {
-  setMenu(false);
-  $("catalog").scrollIntoView({ behavior: scrollMode() });
-  $("search").focus({ preventScroll: true });
+// แผงค้นหา: ปุ่มแว่นขยายเปิด/ปิด, พิมพ์แล้วผลขึ้นทันที, Enter = ดูผลทั้งหมด
+$("searchBtn").addEventListener("click", () => setSearch(searchPanel.hidden));
+$("searchClose").addEventListener("click", () => setSearch(false));
+$("searchScrim").addEventListener("click", () => setSearch(false));
+$("headerSearch").addEventListener("input", renderSearchResults);
+$("headerSearch").addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target.value.trim()) { e.preventDefault(); showAllResults(); }
 });
+$("searchResults").addEventListener("click", e => {
+  const term = e.target.closest("[data-term]");
+  if (term) { $("headerSearch").value = term.dataset.term; renderSearchResults(); $("headerSearch").focus(); }
+  const item = e.target.closest("[data-result]");
+  if (item) openDetail(item.dataset.result);
+  if (e.target.closest("[data-search-all]")) showAllResults();
+});
+
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && !$("mobileMenu").hidden) {
+  if (e.key !== "Escape") return;
+  if (!searchPanel.hidden) setSearch(false);
+  if (!$("mobileMenu").hidden) {
     setMenu(false);
     $("menuBtn").focus();
   }
@@ -723,19 +884,11 @@ $("heroTrack").addEventListener("click", e => {
   const buy = e.target.closest("[data-buy]");
   if (buy) addToCart(buy.dataset.buy, Number(buy.dataset.color), { open: true });
 
-  // "ดูทุกสี": เลื่อนไปที่การ์ดของรุ่นนั้น (ถ้าถูกกรองซ่อนอยู่ ให้ล้างตัวกรองก่อน)
-  const show = e.target.closest("[data-show]");
-  if (show) {
-    e.preventDefault();
-    if (!$("card-" + show.dataset.show)) {
-      filters.text = "";
-      $("search").value = "";
-      goToCategory("all", false);
-    }
-    const card = $("card-" + show.dataset.show);
-    card.scrollIntoView({ behavior: scrollMode(), block: "center" });
-    const firstSwatch = card.querySelector("button.swatch");
-    if (firstSwatch) firstSwatch.focus({ preventScroll: true });
+  // "ดูรายละเอียด": เปิดหน้ารายละเอียดเป็นสีเดียวกับในแบนเนอร์
+  const more = e.target.closest("[data-detail]");
+  if (more) {
+    pickColor(more.dataset.detail, Number(more.dataset.color) || 0);
+    openDetail(more.dataset.detail);
   }
 });
 
@@ -747,13 +900,29 @@ $("tabs").addEventListener("click", e => {
 $("search").addEventListener("input", e => { filters.text = e.target.value; renderProducts(); });
 $("sort").addEventListener("change", e => { filters.sort = e.target.value; renderProducts(); });
 
-// การ์ดสินค้า: เลือกสี / ใส่ตะกร้า
+// การ์ดสินค้า: เลือกสี / ใส่ตะกร้า / เปิดรายละเอียด (กดภาพหรือ "ดูสเปก")
 $("grid").addEventListener("click", e => {
   const sw = e.target.closest("[data-swatch]");
   if (sw) { pickColor(sw.dataset.swatch, Number(sw.dataset.index)); return; }
   const add = e.target.closest("[data-add]");
   if (add) addToCart(add.dataset.add, chosenColor[add.dataset.add] || 0);
+  const more = e.target.closest("[data-detail]");
+  if (more) openDetail(more.dataset.detail);
 });
+// ภาพสินค้าเป็น "ปุ่ม" ด้วย: กด Enter หรือ Space บนคีย์บอร์ดก็เปิดได้
+$("grid").addEventListener("keydown", e => {
+  const art = e.target.closest(".card-art[data-detail]");
+  if (art && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openDetail(art.dataset.detail); }
+});
+
+// หน้าต่างรายละเอียด
+detail.addEventListener("click", e => {
+  if (clickedBackdrop(detail, e) || e.target.closest("[data-close-detail]")) { closeDetail(); return; }
+  const sw = e.target.closest("[data-swatch]");
+  if (sw) pickColor(sw.dataset.swatch, Number(sw.dataset.index));
+});
+detail.addEventListener("cancel", e => { e.preventDefault(); closeDetail(); }); // ปุ่ม Esc / ปุ่มย้อนกลับมือถือ
+$("detailAdd").addEventListener("click", addFromDetail);
 
 // ตะกร้า
 $("openCart").addEventListener("click", openCart);
