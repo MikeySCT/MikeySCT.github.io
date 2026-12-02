@@ -1,0 +1,286 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Portfolio Hub</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* เลย์เอาต์: แถบบนแบบลอนเชอร์ + การ์ดเกม 2 ใบเรียงกัน (มือถือเรียงลงมา) */
+:root {
+  /* สี: ธีมมืดแบบเดียว ตั้งใจให้เหมือนหน้าเกมลอนเชอร์ */
+  --bg: #0e141b;
+  --panel: #17212c;
+  --line: #263444;
+  --fg: #e6edf3;
+  --muted: #8a9bad;
+  --accent: #f0a83a;   /* ส้มอำพัน ใช้กับปุ่มหลัก */
+  --shop: #2bb3a0;     /* สีประจำการ์ดร้านค้า */
+  --quiz: #8b6cf0;     /* สีประจำการ์ดเกม */
+  /* ฟอนต์ */
+  --font-display: "Chakra Petch", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding-block: 0 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* ---------- แถบด้านบน ---------- */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 18px;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+}
+.brand span { color: var(--accent); }
+.status {
+  font-size: 0.85rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.status::before {
+  content: "";
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--shop);
+}
+
+/* ---------- หัวข้อ ---------- */
+.intro { padding-block: 40px 28px; }
+.intro .eyebrow {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.intro h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  line-height: 1.2;
+  margin: 6px 0 10px;
+  text-wrap: balance;
+}
+.intro p { color: var(--muted); max-width: 60ch; margin: 0; }
+
+/* ---------- การ์ดเลือกโปรเจกต์ ---------- */
+.library {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 20px;
+}
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform .2s ease, border-color .2s ease;
+}
+.card:hover { transform: translateY(-4px); border-color: var(--c); }
+/* ภาพปกของการ์ด วาดด้วย CSS ล้วน ไม่ต้องใช้ไฟล์รูป */
+.cover {
+  aspect-ratio: 16 / 9;
+  max-width: 100%;
+  position: relative;
+  background:
+    radial-gradient(circle at 75% 30%, color-mix(in srgb, var(--c) 55%, transparent), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--c) 30%, var(--bg)), var(--bg));
+  display: grid;
+  place-items: center;
+}
+.cover .glyph {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.4rem, 8vw, 3.4rem);
+  color: var(--fg);
+  opacity: .9;
+  letter-spacing: 0.06em;
+}
+.cover .tag {
+  position: absolute;
+  top: 12px; left: 12px;
+  font-size: 0.75rem;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(0,0,0,.45);
+  color: var(--fg);
+}
+.card-body {
+  padding: 18px 20px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+.card h2 {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  margin: 0;
+}
+.card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip {
+  font-size: 0.75rem;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 1px 8px;
+  border-radius: 4px;
+}
+.play {
+  margin-top: auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #1a1206;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  letter-spacing: 0.05em;
+}
+.play:hover { filter: brightness(1.1); }
+.play:focus-visible, .back:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
+/* ---------- หน้าชั่วคราว (ยังไม่สร้าง) ---------- */
+.placeholder {
+  padding-block: 64px;
+  text-align: center;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+}
+.placeholder h1 { font-family: var(--font-display); margin: 0; }
+.placeholder p { color: var(--muted); margin: 0; }
+.back {
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 600;
+}
+
+footer {
+  margin-top: 40px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card { transition: none; }
+  .card:hover { transform: none; }
+}
+</style>
+
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">PORTFOLIO<span>.HUB</span></div>
+    <div class="status">รับงานอยู่</div>
+  </header>
+
+  <!-- หน้าหลัก: เลือกโปรเจกต์ -->
+  <main id="home">
+    <section class="intro">
+      <div class="eyebrow">คลังผลงาน</div>
+      <h1>เลือกโปรเจกต์ที่อยากลองใช้</h1>
+      <p>ตัวอย่างเว็บที่ทำขึ้นเพื่อโชว์ฝีมือ กดเข้าไปลองใช้งานได้จริงทุกชิ้น</p>
+    </section>
+
+    <section class="library">
+      <!-- การ์ด 1: ร้านค้าออนไลน์ -->
+      <article class="card" style="--c: var(--shop)">
+        <div class="cover">
+          <span class="tag">ตัวอย่าง</span>
+          <span class="glyph">SHOP</span>
+        </div>
+        <div class="card-body">
+          <h2>ร้านค้าออนไลน์</h2>
+          <p>หน้าร้านพร้อมรายการสินค้า ตะกร้า และสรุปยอดสั่งซื้อ</p>
+          <div class="chips">
+            <span class="chip">อีคอมเมิร์ซ</span>
+            <span class="chip">ตะกร้าสินค้า</span>
+            <span class="chip">มือถือ</span>
+          </div>
+          <a class="play" href="#shop">เข้าสู่ร้าน ▶</a>
+        </div>
+      </article>
+
+      <!-- การ์ด 2: เกมตอบคำถาม RPG -->
+      <article class="card" style="--c: var(--quiz)">
+        <div class="cover">
+          <span class="tag">ตัวอย่าง</span>
+          <span class="glyph">QUEST</span>
+        </div>
+        <div class="card-body">
+          <h2>เกมตอบคำถาม RPG</h2>
+          <p>ตอบคำถามให้ถูกเพื่อโจมตีมอนสเตอร์ เก็บเลเวลและไอเทม</p>
+          <div class="chips">
+            <span class="chip">เกม</span>
+            <span class="chip">ควิซ</span>
+            <span class="chip">ระบบเลเวล</span>
+          </div>
+          <a class="play" href="#quiz">เริ่มเกม ▶</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <!-- หน้าชั่วคราว: จะแทนด้วยเว็บจริงทีหลัง -->
+  <main id="shop" class="placeholder" hidden>
+    <h1>ร้านค้าออนไลน์</h1>
+    <p>กำลังสร้าง เร็วๆ นี้</p>
+    <a class="back" href="#">← กลับหน้ารวม</a>
+  </main>
+
+  <main id="quiz" class="placeholder" hidden>
+    <h1>เกมตอบคำถาม RPG</h1>
+    <p>กำลังสร้าง เร็วๆ นี้</p>
+    <a class="back" href="#">← กลับหน้ารวม</a>
+  </main>
+
+  <footer>ทำโดย [ชื่อของคุณ] · นักศึกษา ปวส. อีคอมเมิร์ซ</footer>
+</div>
+
+<script>
+// สลับหน้าตาม # ใน URL เช่น #shop หรือ #quiz
+function showPage() {
+  const page = location.hash.replace("#", "") || "home";
+  ["home", "shop", "quiz"].forEach(id => {
+    document.getElementById(id).hidden = (id !== page);
+  });
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", showPage);
+showPage();
+</script>
+
+</body></html>
