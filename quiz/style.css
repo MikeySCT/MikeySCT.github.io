@@ -16,7 +16,18 @@
   min-height: 64px; border-bottom: 1px solid var(--line);
 }
 .game-header .logo { margin: 0; font: 14px/1 var(--font-pixel); }
-.best { justify-self: end; display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--text-2); }
+.header-right { justify-self: end; display: flex; align-items: center; gap: 8px; }
+.best { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--text-2); }
+/* ปุ่มเปิด/ปิดเสียง */
+.sound-btn {
+  display: grid; place-items: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--surface); color: var(--text);
+  transition: border-color .15s var(--ease), color .15s var(--ease);
+}
+.sound-btn:hover { border-color: rgba(238, 240, 245, .32); }
+.sound-btn[aria-pressed="false"] { color: var(--text-3); }
 .best .px { color: var(--accent); }
 
 .screen { padding-block: 48px 64px; }
@@ -32,6 +43,22 @@
 }
 .start h1 { margin: 0 0 12px; font: 500 clamp(32px, 4.5vw, 44px)/1.3 var(--font-ui); text-wrap: balance; }
 .pick-title { margin: 32px 0 12px; font-size: 16px; font-weight: 500; }
+
+/* การ์ดเลือกดันเจียน: ภาพบอสของดันเจียน + ชื่อ + หมวดคำถาม + สถิติ */
+.dungeons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.dungeon-card {
+  display: grid; grid-template-columns: 54px minmax(0, 1fr); align-items: center; gap: 2px 12px;
+  padding: 12px 16px 12px 12px; text-align: left;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color .15s var(--ease), background-color .15s var(--ease);
+}
+.dungeon-card:hover { border-color: rgba(238, 240, 245, .32); }
+.dungeon-card[aria-checked="true"] { border-color: var(--accent); background: var(--raised); box-shadow: inset 0 0 0 1px var(--accent); }
+.dungeon-card .sprite { grid-row: span 3; width: 54px; height: 54px; }
+.dungeon-name { font-size: 16px; font-weight: 500; }
+.dungeon-meta { font-size: 13px; line-height: 1.45; color: var(--text-2); }
+.dungeon-stats { font-size: 9px; line-height: 1.8; color: var(--accent); }
 
 .classes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .class-card {
@@ -175,7 +202,42 @@
 .choice.right .key { color: var(--good); }
 .choice.wrong .key { color: var(--bad); }
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+
+/* ---------- ความรู้สึกตอนเล่น ---------- */
+/* ตัวละครหายใจขยับขึ้นลงเบา ๆ แบบเกมพิกเซล (2 เฟรม) — ผู้ใช้ที่ปิดการเคลื่อนไหวจะไม่เห็น */
+.stage-sprite .sprite { animation: idle 1.1s steps(2) infinite; }
+.enemy .stage-sprite .sprite { animation-delay: -.55s; } /* ขยับสลับจังหวะกับผู้เล่น */
+@keyframes idle { 50% { transform: translateY(-3px); } }
+
+/* จอสั่น: เบา (คริติคอล/โดนตี) และแรง (บอส) */
+.arena.shake-soft { animation: shake-soft .28s steps(4); }
+.arena.shake-hard { animation: shake-hard .5s steps(6); }
+@keyframes shake-soft { 25% { transform: translate(-4px, 2px); } 50% { transform: translate(3px, -2px); } 75% { transform: translate(-2px, 1px); } }
+@keyframes shake-hard {
+  16% { transform: translate(-8px, 4px); } 33% { transform: translate(7px, -4px); } 50% { transform: translate(-6px, 3px); }
+  66% { transform: translate(5px, -2px); } 83% { transform: translate(-3px, 1px); }
+}
+
+/* ป้ายเปิดตัวด่าน: แถบพาดกลางสนาม เลื่อนเข้า ค้างแป๊บ แล้วเลื่อนออก */
+.stage-intro {
+  position: absolute; left: 0; right: 0; top: 50%; z-index: 4;
+  display: grid; justify-items: center; gap: 8px;
+  padding: 16px; background: rgba(11, 13, 20, .88);
+  border-block: 2px solid var(--accent);
+  transform: translateY(-50%) scaleY(0); opacity: 0; pointer-events: none;
+}
+.stage-intro.is-showing { animation: intro 1.3s steps(12) forwards; }
+.stage-intro.is-boss { border-color: var(--bad); }
+.stage-intro.is-boss.is-showing { animation-duration: 1.9s; }
+.stage-intro-tag { font-size: 12px; color: var(--accent); }
+.stage-intro.is-boss .stage-intro-tag { font-size: 18px; color: var(--bad); }
+.stage-intro strong { font-size: 18px; font-weight: 500; }
+@keyframes intro {
+  0% { opacity: 0; transform: translateY(-50%) scaleY(0); }
+  15%, 80% { opacity: 1; transform: translateY(-50%) scaleY(1); }
+  100% { opacity: 0; transform: translateY(-50%) scaleY(0); }
+}
 .potion-btn { min-height: 48px; padding: 0 16px 0 8px; }
 .potion-icon .sprite { width: 36px; height: 36px; }
 .potion-count { font-size: 11px; color: var(--accent); }
@@ -207,12 +269,42 @@
   .back-link span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .best { font-size: 0; gap: 0; }          /* เหลือแค่ตัวเลข */
   .best .px { font-size: 11px; }
-  .classes { grid-template-columns: 1fr; }
-  .arena { gap: 12px; padding: 12px 12px 0; }
-  .hud { padding: 8px; }
-  .hud-row strong { font-size: 14px; }
-  .stage-sprite { width: 108px; height: 108px; }
-  .is-boss .stage-sprite { width: 126px; height: 126px; }
-  .choices { grid-template-columns: 1fr; }
+  .classes, .dungeons { grid-template-columns: 1fr; }
   .hint { display: none; }
+
+  /* ===== หน้าต่อสู้บนมือถือ (ออกแบบสำหรับจอ 6.5–6.9 นิ้ว) =====
+     จัดเป็นคอลัมน์สูงเต็มจอ: สนามรบเล็กลงด้านบน → คำถาม+คำตอบชิดขอบล่าง
+     นิ้วโป้งกดคำตอบได้โดยไม่ต้องเอื้อม และไม่ต้องเลื่อนจอ */
+  .battle {
+    display: flex; flex-direction: column;
+    min-height: calc(100svh - 65px);
+    padding-block: 12px max(12px, env(safe-area-inset-bottom));
+  }
+  .arena { gap: 8px; padding: 8px 8px 0; flex: none; }
+  .arena::after { height: 20px; }
+  .fighter { gap: 8px; }
+  .hud { padding: 6px 8px; }
+  .hud-row strong { font-size: 13px; }
+  .hud-meta { margin-top: 4px; }
+  .bar { height: 10px; margin-top: 6px; }
+  .bar.xp { height: 4px; margin-top: 6px; }
+  .stage-sprite { width: 72px; height: 72px; margin-bottom: 10px; }
+  .is-boss .stage-sprite { width: 90px; height: 90px; }
+  .float { font-size: 13px; }
+  .float.crit { font-size: 17px; }
+  .log { min-height: 0; margin: 8px 0; font-size: 14px; line-height: 1.45; }
+  .question-box { margin-top: auto; padding: 14px; } /* ดันกล่องคำถามลงไปชิดล่าง */
+  .q { margin: 10px 0 12px; font-size: 17px; }
+  .choices { grid-template-columns: 1fr; gap: 8px; }
+  .choice { min-height: 50px; padding: 6px 12px 6px 8px; font-size: 15px; }
+  .potion-btn { min-height: 44px; }
+  .potion-icon .sprite { width: 36px; height: 36px; }
+  .actions { margin-top: 10px; }
+}
+/* มือถือจอสูง (ส่วนใหญ่ 6.5–6.9 นิ้ว): มีที่เหลือ ขยายตัวละครเป็น 5 เท่าของพิกเซล ให้เต็มจอสวย ๆ */
+@media (max-width: 600px) and (min-height: 780px) {
+  .stage-sprite { width: 90px; height: 90px; }
+  .is-boss .stage-sprite { width: 108px; height: 108px; }
+  .arena { padding-top: 12px; }
+  .log { margin: 12px 0; }
 }
