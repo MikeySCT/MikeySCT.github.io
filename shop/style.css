@@ -196,7 +196,30 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .demo-note a { color: var(--accent); text-underline-offset: 3px; }
 
 /* ---------- แบนเนอร์สไลด์ ---------- */
-.hero { position: relative; overflow: hidden; } /* ตัดส่วนที่เลื่อนออกนอกจอ (กันหน้าเว็บเลื่อนซ้าย-ขวาได้บนมือถือ) */
+/* แบนเนอร์ "ติด" อยู่กับที่ (sticky) แล้วให้เนื้อหาด้านล่างเลื่อนขึ้นมาทับ
+   ค่า top คำนวณใน app.js: จอใหญ่ = ติดใต้แถบบน / จอเล็ก = เลื่อนจนเห็นขอบล่างก่อนค่อยติด
+   overflow: hidden ตัดส่วนที่เลื่อนออกนอกจอ (กันหน้าเว็บเลื่อนซ้าย-ขวาได้บนมือถือ) */
+.hero { position: sticky; top: var(--header-h); z-index: 0; overflow: hidden; }
+/* ระหว่างโดนปิด (--scroll 0 → 1): แบนเนอร์ย่อลงนิดและมืดลง ให้รู้สึกว่าจมลงไปข้างหลัง */
+.hero-track {
+  overflow: hidden;
+  transform-origin: 50% 0;
+  transform: scale(calc(1 - var(--scroll, 0) * .06));
+  border-radius: calc(var(--scroll, 0) * 40px); /* มุมค่อย ๆ โค้งขึ้น เหมือนการ์ดที่ถูกดันลงไปข้างหลัง */
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+  background: #000; opacity: calc(var(--scroll, 0) * .35);
+}
+
+/* แผ่นเนื้อหาที่เลื่อนขึ้นมาทับ: พื้นขาว มุมบนโค้ง มีเงาบาง ๆ ด้านบน */
+.over-hero {
+  position: relative; z-index: 1;
+  background: var(--page);
+  border-radius: 32px 32px 0 0;
+  box-shadow: 0 -12px 32px rgba(0, 0, 0, .08);
+}
+.site-footer { position: relative; z-index: 1; }
 .hero-track { display: grid; }
 /* ทุกสไลด์ซ้อนอยู่ในช่องเดียวกัน แล้วสลับด้วยความจาง */
 .slide {
@@ -233,7 +256,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
    ตัวหนังสือลอยขึ้นทีละบรรทัด ตัวเครื่องเลื่อนเข้ามาจากขวาช้ากว่าเล็กน้อย
    ตอนเลื่อนหน้าลง: ตัวเครื่องเลื่อนช้ากว่าหน้า + ตัวหนังสือจางลง
    ตอนขยับเมาส์: ตัวเครื่องขยับตามเมาส์นิด ๆ (ค่า --mx --my --scroll มาจาก app.js) */
-.slide-text { transform: translateY(calc(var(--scroll, 0) * 48px)); opacity: calc(1 - var(--scroll, 0) * 1.4); }
+.slide-text { transform: translateY(calc(var(--scroll, 0) * -40px)); opacity: calc(1 - var(--scroll, 0) * 1.4); }
 .slide-text > * {
   opacity: 0; transform: translateY(28px);
   transition: opacity .5s var(--ease-out), transform .9s var(--ease-out);
@@ -249,7 +272,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .slide.is-active .slide-art { opacity: 1; transform: none; transition-delay: .05s; }
 .parallax-layer {
   width: 100%; height: 100%;
-  transform: translate3d(calc(var(--mx, 0) * 20px), calc(var(--scroll, 0) * 140px + var(--my, 0) * 14px), 0)
+  transform: translate3d(calc(var(--mx, 0) * 20px), calc(var(--scroll, 0) * -64px + var(--my, 0) * 14px), 0)
              rotate(calc(var(--mx, 0) * 1.5deg));
   transition: transform .5s var(--ease-out);
   will-change: transform;
