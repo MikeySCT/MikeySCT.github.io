@@ -72,6 +72,7 @@ function renderNav() {
     const art = p ? ART.render(p.art, p.colors[0].hex, p.artOptions) : "";
     return `<li><a class="cat-card" href="#cat-${c.id}">${art}<span>${c.name}</span></a></li>`;
   }).join("");
+  reveal($("catGrid").querySelectorAll("li"));
 
   // ตัวเลขในส่วนบริการ ดึงจากค่าใน products.js จะได้ตรงกันเสมอ
   $("svcFreeShip").textContent = baht(FREE_SHIP_MIN);
@@ -129,7 +130,7 @@ function renderHero() {
               <a class="btn btn-secondary" href="#card-${p.id}" data-show="${p.id}">ดูทุกสี</a>
             </div>
           </div>
-          <div class="slide-art">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div>
+          <div class="slide-art"><div class="parallax-layer">${ART.render(p.art, color.hex, p.artOptions, `${p.name} สี${color.name}`)}</div></div>
         </div>
       </article>`;
   }).join("");
@@ -255,6 +256,7 @@ function renderProducts() {
   $("grid").innerHTML = list.length
     ? list.map(cardHTML).join("")
     : `<p class="empty">ไม่พบสินค้าที่ตรงกับ “${escapeHTML(filters.text)}” ลองคำอื่น หรือเลือกหมวด “ทั้งหมด”</p>`;
+  reveal($("grid").querySelectorAll(".card"));
 }
 
 // เปลี่ยนสีบนการ์ด: วาดภาพใหม่เฉพาะใบนั้น (ไม่วาดทั้งหน้า โฟกัสจะได้ไม่หาย)
@@ -263,7 +265,16 @@ function pickColor(id, index) {
   const card = $("card-" + id);
   const p = findProduct(id);
   const c = p.colors[index];
-  card.querySelector(".card-art").innerHTML = ART.render(p.art, c.hex, p.artOptions, `${p.name} สี${c.name}`);
+  // ภาพเก่าจางออก ภาพใหม่จางเข้า (ซ้อนกันชั่วครู่ แล้วลบภาพเก่าทิ้ง)
+  const holder = card.querySelector(".card-art");
+  holder.querySelectorAll(".art").forEach(old => {
+    if (reduceMotion.matches) { old.remove(); return; }
+    old.classList.add("art-out");
+    old.setAttribute("aria-hidden", "true");
+    setTimeout(() => old.remove(), 350);
+  });
+  holder.insertAdjacentHTML("beforeend", ART.render(p.art, c.hex, p.artOptions, `${p.name} สี${c.name}`));
+  holder.lastElementChild.classList.add("art-in");
   card.querySelector(".color-name").textContent = "สี" + c.name;
   card.querySelectorAll("[data-swatch]").forEach((b, i) => b.setAttribute("aria-pressed", String(i === index)));
 }
@@ -354,8 +365,12 @@ function keepFocus(render) {
 }
 
 // ตัวเลขบนไอคอนตะกร้า
+let lastCount = null;
 function renderBadge() {
   const { count } = calcTotals();
+  // จำนวนเพิ่มขึ้น = ให้ตัวเลขเด้ง (ไม่เด้งตอนเปิดหน้าครั้งแรก)
+  if (lastCount !== null && count > lastCount) animateOnce($("cartCount"), "bump");
+  lastCount = count;
   $("cartCount").hidden = count === 0;
   $("cartCount").textContent = count > 99 ? "99+" : count;
   $("openCart").setAttribute("aria-label", count ? `ตะกร้าสินค้า มี ${count} ชิ้น` : "ตะกร้าสินค้า ยังว่าง");
@@ -403,11 +418,12 @@ function renderCart() {
   $("shipBar").style.transform = `scaleX(${Math.min(1, t.afterDiscount / FREE_SHIP_MIN)})`;
 
   // สรุปยอด
-  $("sumSubtotal").textContent = baht(t.subtotal);
-  $("sumDiscount").textContent = t.discount ? "−" + baht(t.discount) : baht(0);
+  // ตัวเลขยอดเงินค่อย ๆ นับขึ้น/ลง แทนการเปลี่ยนทันที
+  tweenBaht($("sumSubtotal"), t.subtotal);
+  tweenBaht($("sumDiscount"), t.discount, t.discount ? "−" : "");
   $("sumShipping").textContent = t.count && t.shipping === 0 ? "ฟรี" : baht(t.shipping);
-  $("sumTotal").textContent = baht(t.total);
-  $("payTotal").textContent = baht(t.total);
+  tweenBaht($("sumTotal"), t.total);
+  tweenBaht($("payTotal"), t.total);
   $("cartFoot").hidden = t.count === 0;
   renderCouponMsg(t.subtotal);
 }
@@ -554,6 +570,100 @@ checkout.addEventListener("click", e => {
   if (clickedBackdrop(checkout, e) || e.target.closest("[data-close]")) checkout.close();
 });
 
+/* ---------- 7.5) การเคลื่อนไหวแบบ One UI ----------
+   ทุกอย่างในส่วนนี้ปิดเองอัตโนมัติ ถ้าผู้ใช้ตั้งค่า "ลดการเคลื่อนไหว" ไว้ในเครื่อง */
+
+// เล่นแอนิเมชัน CSS ครั้งเดียว (ถอดคลาสก่อน เพื่อให้เล่นซ้ำได้ทุกครั้ง)
+function animateOnce(el, cls) {
+  el.classList.remove(cls);
+  void el.offsetWidth; // บังคับให้เบราว์เซอร์เริ่มแอนิเมชันใหม่
+  el.classList.add(cls);
+}
+
+// ตัวเลขเงินค่อย ๆ นับจากค่าเดิมไปค่าใหม่ (ใช้ในสรุปยอดตะกร้า)
+function tweenBaht(el, to, prefix = "") {
+  const from = el._value ?? to; // ครั้งแรกไม่ต้องนับ
+  el._value = to;
+  cancelAnimationFrame(el._raf);
+  if (reduceMotion.matches || from === to) { el.textContent = prefix + baht(to); return; }
+  const start = performance.now(), duration = 450;
+  const step = now => {
+    const t = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - t, 3); // เร็วตอนต้น ช้าตอนท้าย
+    el.textContent = prefix + baht(Math.round(from + (to - from) * eased));
+    if (t < 1) el._raf = requestAnimationFrame(step);
+  };
+  el._raf = requestAnimationFrame(step);
+}
+
+// ของที่ค่อย ๆ โผล่ขึ้นตอนเลื่อนมาถึง (การ์ดสินค้า, การ์ดหมวด)
+const revealObserver = "IntersectionObserver" in window
+  ? new IntersectionObserver(entries => {
+      entries.filter(e => e.isIntersecting).forEach((e, i) => {
+        e.target.style.setProperty("--delay", `${Math.min(i, 5) * 60}ms`); // โผล่ตามกันทีละใบ (สูงสุด 6 ใบ)
+        e.target.classList.add("is-in");
+        revealObserver.unobserve(e.target);
+      });
+    }, { rootMargin: "0px 0px -8% 0px" })
+  : null;
+function reveal(elements) {
+  if (!revealObserver || reduceMotion.matches) return;
+  elements.forEach(el => {
+    el.classList.add("reveal");
+    revealObserver.observe(el);
+  });
+}
+
+// Ripple: วงคลื่นกระจายจากจุดที่กด (เหมือนปุ่มใน One UI / Android)
+const RIPPLE_TARGETS = ".btn, .icon-btn, .tab, .round-btn, .cat-card, .stepper button, .pay-option";
+document.addEventListener("pointerdown", e => {
+  if (reduceMotion.matches || e.button !== 0) return;
+  const el = e.target.closest(RIPPLE_TARGETS);
+  if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect();
+  const size = Math.hypot(r.width, r.height) * 2; // ใหญ่พอให้คลุมทั้งปุ่มไม่ว่ากดตรงไหน
+  const wave = document.createElement("span");
+  wave.className = "ripple";
+  wave.setAttribute("aria-hidden", "true");
+  wave.style.cssText = `width:${size}px;height:${size}px;left:${e.clientX - r.left - size / 2}px;top:${e.clientY - r.top - size / 2}px`;
+  el.appendChild(wave);
+  setTimeout(() => wave.remove(), 650);
+});
+
+// Parallax ของแบนเนอร์ (มือถือ / นาฬิกา / ทีวี)
+// - เลื่อนหน้าลง: ตัวเครื่องเลื่อนช้ากว่าหน้า ตัวหนังสือจางลง (ค่า --scroll 0 → 1)
+// - ขยับเมาส์: ตัวเครื่องเอียงตามเมาส์เล็กน้อย (ค่า --mx, --my -1 → 1)
+function setupParallax() {
+  if (reduceMotion.matches) return;
+  const heroEl = $("hero");
+  let ticking = false;
+  const onScroll = () => {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(() => { // อัปเดตไม่เกินเฟรมละครั้ง เครื่องช้าก็ยังลื่น
+      ticking = false;
+      const r = heroEl.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -r.top / r.height));
+      heroEl.style.setProperty("--scroll", progress.toFixed(3));
+    });
+  };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
+
+  // ขยับตามเมาส์เฉพาะเครื่องที่มีเมาส์ (มือถือไม่มี)
+  if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+    heroEl.addEventListener("pointermove", e => {
+      const r = heroEl.getBoundingClientRect();
+      heroEl.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3));
+      heroEl.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 2 - 1).toFixed(3));
+    });
+    heroEl.addEventListener("pointerleave", () => {
+      heroEl.style.setProperty("--mx", 0);
+      heroEl.style.setProperty("--my", 0);
+    });
+  }
+}
+
 /* ---------- 8) ผูกปุ่มและเริ่มต้นหน้า ---------- */
 
 // ลิงก์หมวด (เมนู/การ์ดหมวด/ท้ายหน้า): ใช้ event delegation ผูกครั้งเดียวทั้งหน้า
@@ -667,5 +777,6 @@ renderProducts();
 renderBadge();
 applyHash();
 startAuto();
+setupParallax();
 $("heroPause").setAttribute("aria-label", hero.paused ? "เลื่อนอัตโนมัติต่อ" : "หยุดเลื่อนอัตโนมัติ");
 $("heroPause").querySelector("use").setAttribute("href", hero.paused ? "#i-play" : "#i-pause");
