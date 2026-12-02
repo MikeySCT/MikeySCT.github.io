@@ -1,26 +1,36 @@
 /* =========================================================
-   theme.css — ธีมกลางที่ใช้ร่วมกันทุกโปรเจกต์ (ร้านค้า + เกม)
-   แก้สีหรือฟอนต์ที่นี่ที่เดียว ทุกหน้าจะเปลี่ยนตาม
+   theme.css — ธีมมืดที่ใช้ร่วมกันระหว่าง "หน้ารวมผลงาน" กับ "เกม"
+   (ร้านค้ามีธีมสว่างของตัวเองใน shop/style.css)
+   แก้สีหรือฟอนต์ที่นี่ที่เดียว ทั้งสองหน้าจะเปลี่ยนตาม
    ========================================================= */
 :root {
-  /* สีพื้นฐาน (ธีมมืด ให้เข้ากับหน้าลอนเชอร์) */
-  --bg: #0e141b;       /* พื้นหลังหลัก */
-  --panel: #17212c;    /* พื้นกล่อง/การ์ด */
-  --panel-2: #1d2936;  /* พื้นกล่องที่ซ้อนอยู่ข้างใน */
-  --line: #263444;     /* เส้นขอบ */
-  --fg: #e6edf3;       /* ตัวอักษรหลัก */
-  --muted: #8a9bad;    /* ตัวอักษรรอง */
-  --accent: #f0a83a;   /* ส้มอำพัน ปุ่มหลัก */
-  --shop: #2bb3a0;     /* สีประจำร้านค้า */
-  --quiz: #8b6cf0;     /* สีประจำเกม */
-  --good: #3fb950;     /* สีสำเร็จ/ถูก */
-  --bad: #f85149;      /* สีผิดพลาด/ผิด */
+  /* พื้น: โทนน้ำเงินหมึกเข้ม เหมือนหน้าจอเกมตอนกลางคืน */
+  --bg: #0b0d14;        /* พื้นหน้าเว็บ */
+  --surface: #11141c;   /* พื้นการ์ด/กล่อง */
+  --raised: #1a1e28;    /* กล่องที่ซ้อนอยู่ข้างใน / ตอนเลือก */
+  --line: rgba(238, 240, 245, 0.08);        /* เส้นบาง ๆ */
+  --line-strong: rgba(238, 240, 245, 0.16); /* ขอบปุ่มรอง */
+
+  /* ตัวอักษร 3 ระดับ */
+  --text: #eef0f5;
+  --text-2: #a3a9b8;
+  --text-3: #7a8296;
+
+  /* สีเน้น (อำพัน) ใช้น้อย ๆ: ชื่อแบรนด์ ค่า XP สิ่งที่ถูกเลือก */
+  --accent: #f0a83a;
+  --on-accent: #1a1206;
+
+  /* สีที่มีความหมาย */
+  --good: #4cc38a;   /* ถูก / เลือดเต็ม / สถานะออนไลน์ */
+  --bad: #e5484d;    /* ผิด / เลือดศัตรู */
 
   /* ฟอนต์ */
+  --font-ui: "IBM Plex Sans Thai", system-ui, sans-serif;
   --font-display: "Chakra Petch", "IBM Plex Sans Thai", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-pixel: "Press Start 2P", ui-monospace, monospace; /* ตัวเลขแบบเกม (ไม่มีภาษาไทย) */
 
-  --radius: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1); /* เส้นโค้งการเคลื่อนไหวเส้นเดียวทั้งเว็บ */
+  --radius: 12px;
   color-scheme: dark;
 }
 
@@ -32,70 +42,69 @@
 
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--fg);
-  font-family: var(--font-body);
-  font-size: 16px;
-  line-height: 1.6;
   min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 16px/1.6 var(--font-ui);
 }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
 
 /* กล่องจัดกลางหน้า */
 .wrap {
-  max-width: 1100px;
-  margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  width: 100%;
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
 }
 
-h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
+/* ไอคอนเส้น: ขนาดเดียว เส้นเดียว */
+.icon {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.sprite-sheet { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* ปุ่มมาตรฐาน: ใส่ class="btn" แล้วเติม btn-primary / btn-ghost */
+/* ปุ่ม: หลัก = ขาวนวล ตัวหนังสือเข้ม / รอง = ขอบบาง */
 .btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--panel-2);
-  color: var(--fg);
-  font: 600 0.95rem var(--font-body);
-  cursor: pointer;
-  text-decoration: none;
-  transition: filter .15s ease, transform .1s ease;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 0 20px;
+  border: 1px solid transparent; border-radius: 10px;
+  font-size: 15px; font-weight: 500; line-height: 1;
+  text-decoration: none; white-space: nowrap;
+  transition: background-color .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease), transform .12s var(--ease);
 }
-.btn:hover { filter: brightness(1.15); }
-.btn:active { transform: translateY(1px); }
-.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; }
-.btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #1a1206;
-  font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: .03em;
-}
-.btn-ghost { background: transparent; }
+.btn:active { transform: scale(.98); }
+.btn-primary { background: var(--text); color: var(--bg); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5); }
+.btn-primary:hover { background: #ffffff; }
+.btn-secondary { background: var(--raised); color: var(--text); border-color: var(--line-strong); }
+.btn-secondary:hover { border-color: rgba(238, 240, 245, .32); }
+.btn:disabled { opacity: .45; cursor: not-allowed; transform: none; }
 
-/* เส้นโฟกัสเวลาใช้คีย์บอร์ด (ช่วยเรื่องการเข้าถึง) */
+/* เส้นโฟกัสตอนใช้คีย์บอร์ด */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* ลิงก์กลับหน้ารวมผลงาน */
 .back-link {
-  color: var(--muted);
-  text-decoration: none;
-  font-size: .9rem;
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 44px;
+  color: var(--text-2); font-size: 14px; text-decoration: none;
+  transition: color .15s var(--ease);
 }
-.back-link:hover { color: var(--fg); }
+.back-link:hover { color: var(--text); }
 
-/* ซ่อนข้อความไว้ให้โปรแกรมอ่านหน้าจอเท่านั้น */
+/* ซ่อนไว้ให้โปรแกรมอ่านหน้าจอเท่านั้น */
 .sr-only {
   position: absolute; width: 1px; height: 1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }
 
+/* ผู้ใช้ที่ตั้งค่าลดการเคลื่อนไหว: ตัดแอนิเมชันทั้งหมด */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
