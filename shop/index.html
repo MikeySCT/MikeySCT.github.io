@@ -6,13 +6,13 @@
 <title>LAMUN · มือถือ แท็บเล็ต และอุปกรณ์ไอที (ร้านตัวอย่าง)</title>
 <meta name="description" content="ร้านค้าออนไลน์ตัวอย่าง ขายมือถือ แท็บเล็ต นาฬิกา หูฟัง แล็ปท็อป และทีวี เลือกสีได้ มีตะกร้าและชำระเงินจำลอง">
 <meta name="theme-color" content="#ffffff">
-<!-- ?v=6 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 6 → 7) ทุกที่ในไฟล์นี้
+<!-- ?v=7 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 7 → 8) ทุกที่ในไฟล์นี้
      เบราว์เซอร์ของผู้เข้าชมจะได้โหลดไฟล์ใหม่ทันที ไม่ใช้ของเก่าที่จำไว้ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ฟอนต์: Noto Sans Thai (ข้อความทั่วไป) + Outfit (ชื่อรุ่น ราคา โลโก้) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600&family=Outfit:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -55,7 +55,7 @@
     </nav>
 
     <div class="header-actions">
-      <button class="icon-btn" id="searchBtn" type="button" aria-label="ค้นหาสินค้า">
+      <button class="icon-btn" id="searchBtn" type="button" aria-label="ค้นหาสินค้า" aria-expanded="false" aria-controls="searchPanel">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
       </button>
       <button class="icon-btn cart-btn" id="openCart" type="button" aria-label="ตะกร้าสินค้า">
@@ -73,11 +73,29 @@
   <nav class="mobile-menu" id="mobileMenu" aria-label="หมวดสินค้า (มือถือ)" hidden>
     <ul class="container" id="mobileNavList"></ul>
   </nav>
+
+  <!-- ===== แผงค้นหา (สไลด์ลงมาจากแถบบนเมื่อกดปุ่มแว่นขยาย) ===== -->
+  <div class="search-panel" id="searchPanel" role="search" hidden>
+    <div class="container search-bar">
+      <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+      <label class="sr-only" for="headerSearch">ค้นหาสินค้า</label>
+      <input id="headerSearch" type="search" placeholder="ค้นหาสินค้า เช่น Lumen, นาฬิกา" autocomplete="off" enterkeyhint="search">
+      <button class="icon-btn" id="searchClose" type="button" aria-label="ปิดการค้นหา">
+        <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+      </button>
+    </div>
+    <!-- ผลลัพธ์แบบทันทีระหว่างพิมพ์ (JS เติมให้) -->
+    <div class="container search-results" id="searchResults" aria-live="polite"></div>
+  </div>
 </header>
+<!-- พื้นมืดด้านหลังแผงค้นหา (คลิกแล้วปิด) -->
+<div class="search-scrim" id="searchScrim" hidden></div>
 
 <!-- แจ้งชัด ๆ ว่าเป็นเว็บตัวอย่าง ไม่มีการขาย/จ่ายเงินจริง -->
 <p class="demo-note">
-  เว็บไซต์ตัวอย่างเพื่อแสดงผลงาน ไม่ใช่ร้านจริง และไม่มีการชำระเงินจริง ·
+  <!-- จอมือถือแสดงข้อความสั้น จะได้อยู่บรรทัดเดียว ไม่ดันแบนเนอร์ลงไปจนปุ่มตกขอบจอ -->
+  <span class="note-long">เว็บไซต์ตัวอย่างเพื่อแสดงผลงาน ไม่ใช่ร้านจริง และไม่มีการชำระเงินจริง</span>
+  <span class="note-short">ร้านตัวอย่าง ไม่มีการชำระเงินจริง</span> ·
   <a href="../">กลับหน้ารวมผลงาน</a>
 </p>
 
@@ -237,6 +255,42 @@
   </div>
 </dialog>
 
+<!-- ===== หน้าต่างรายละเอียดสินค้า (จอใหญ่ = กลางจอ / มือถือ = แผ่นเลื่อนขึ้นจากล่าง) =====
+     เนื้อหาเติมโดย openDetail() ใน app.js จากข้อมูล PRODUCTS + DETAILS -->
+<dialog class="detail" id="detail" aria-labelledby="detailName">
+  <div class="detail-inner">
+    <span class="sheet-handle" aria-hidden="true"></span>
+    <button class="icon-btn detail-close" type="button" data-close-detail aria-label="ปิดรายละเอียด">
+      <svg class="icon" aria-hidden="true"><use href="#i-x"/></svg>
+    </button>
+
+    <div class="detail-media">
+      <div class="detail-art" id="detailArt"></div>
+      <div class="swatches" id="detailSwatches" role="group" aria-label="เลือกสี"></div>
+      <p class="color-name" id="detailColor"></p>
+    </div>
+
+    <div class="detail-info">
+      <p class="detail-cat" id="detailCat"></p>
+      <h2 id="detailName"></h2>
+      <p class="detail-about" id="detailAbout"></p>
+      <p class="rating" id="detailRating"></p>
+      <div class="price-row" id="detailPrice"></div>
+      <p class="save" id="detailSave"></p>
+
+      <h3 class="spec-title">สเปก</h3>
+      <dl class="spec-table" id="detailSpecs"></dl>
+      <p class="spec-note">สเปกอ้างอิงจากรุ่นระดับใกล้เคียงกันในตลาด ใช้เพื่อการสาธิตเท่านั้น</p>
+    </div>
+
+    <!-- แถบปุ่มด้านล่าง (มือถือ: ติดขอบล่าง นิ้วโป้งกดถึงง่าย) -->
+    <div class="detail-buy">
+      <div class="detail-buy-price" id="detailBuyPrice"></div>
+      <button class="btn btn-primary" type="button" id="detailAdd">ใส่ตะกร้า</button>
+    </div>
+  </div>
+</dialog>
+
 <!-- ===== หน้าต่างชำระเงิน (จำลอง) ===== -->
 <dialog class="checkout" id="checkout" aria-labelledby="checkoutTitle">
   <!-- ขั้นที่ 1: กรอกข้อมูล -->
@@ -307,8 +361,8 @@
 </div>
 
 <!-- ลำดับสำคัญ: ข้อมูล → ตัววาดภาพ → ตัวควบคุมหน้า -->
-<script src="products.js?v=6"></script>
-<script src="art.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="products.js?v=7"></script>
+<script src="art.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>
