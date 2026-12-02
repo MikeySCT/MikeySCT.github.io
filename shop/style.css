@@ -155,6 +155,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 /* โลโก้: ชื่อร้านตัวหนังสือล้วน */
 .logo {
   margin: 0;
+  padding-block: 11px; /* ขยายพื้นที่กดโลโก้ให้สูง 44px */
   font: 600 22px/1 var(--font-display);
   letter-spacing: .18em;
   color: var(--text);
@@ -194,6 +195,11 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   font-size: 13px; text-align: center;
 }
 .demo-note a { color: var(--accent); text-underline-offset: 3px; }
+.note-short { display: none; }
+@media (max-width: 760px) {
+  .note-long { display: none; }
+  .note-short { display: inline; }
+}
 
 /* ---------- แบนเนอร์สไลด์ ---------- */
 /* แบนเนอร์ "ติด" อยู่กับที่ (sticky) แล้วให้เนื้อหาด้านล่างเลื่อนขึ้นมาทับ
@@ -213,7 +219,11 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 }
 
 /* แผ่นเนื้อหาที่เลื่อนขึ้นมาทับ: พื้นขาว มุมบนโค้ง มีเงาบาง ๆ ด้านบน */
+/* --free-scroll = "ระยะฟรี" ที่เลื่อนได้ก่อนแผ่นเนื้อหาจะเริ่มขึ้นมาปิด
+   (ระหว่างนี้แบนเนอร์ยังเห็นเต็ม ๆ กดปุ่มได้สบาย) อยากได้ยาวขึ้น/สั้นลง แก้ตัวเลขนี้ */
+:root { --free-scroll: 36svh; }
 .over-hero {
+  margin-top: var(--free-scroll);
   position: relative; z-index: 1;
   background: var(--page);
   border-radius: 32px 32px 0 0;
@@ -237,8 +247,10 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   align-items: center;
   gap: 32px;
-  min-height: clamp(520px, 72vh, 660px);
-  padding-block: 48px 96px;
+  /* แบนเนอร์สูงเต็มจอ (หักแถบบน) แบบหน้าแรกเว็บแบรนด์มือถือ
+     ใช้ svh = ความสูงจอมือถือแบบไม่รวมแถบเบราว์เซอร์ จะได้ไม่กระโดดตอนแถบซ่อน/โผล่ */
+  min-height: max(520px, calc(100svh - var(--header-h)));
+  padding-block: 48px 136px; /* เว้นที่ด้านล่างให้ปุ่มควบคุมสไลด์ */
 }
 .slide-title {
   margin: 0 0 16px;
@@ -272,7 +284,8 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .slide.is-active .slide-art { opacity: 1; transform: none; transition-delay: .05s; }
 .parallax-layer {
   width: 100%; height: 100%;
-  transform: translate3d(calc(var(--mx, 0) * 20px), calc(var(--scroll, 0) * -64px + var(--my, 0) * 14px), 0)
+  /* --free: 0 → 1 ระหว่างเลื่อนในระยะฟรี (ตัวเครื่องลอยขึ้นช้า ๆ ให้รู้ว่าหน้ากำลังเลื่อน) */
+  transform: translate3d(calc(var(--mx, 0) * 20px), calc(var(--free, 0) * -36px + var(--scroll, 0) * -64px + var(--my, 0) * 14px), 0)
              rotate(calc(var(--mx, 0) * 1.5deg));
   transition: transform .5s var(--ease-out);
   will-change: transform;
@@ -287,7 +300,9 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .slide-dark .btn-secondary:hover { border-color: #fff; }
 
 /* ปุ่มควบคุมสไลด์ */
-.hero-controls { position: absolute; left: 0; right: 0; bottom: 24px; pointer-events: none; }
+/* ยกปุ่มขึ้นจากขอบล่าง 64px: ตอนเพิ่งเปิดหน้า แถบแจ้งเตือนด้านบนดันแบนเนอร์ลงไปราว 40px
+   ถ้าวางชิดขอบล่างเกินไป ปุ่มจะตกขอบจอจนกว่าจะเลื่อน */
+.hero-controls { position: absolute; left: 0; right: 0; bottom: 64px; pointer-events: none; }
 .hero-controls-inner { display: flex; align-items: center; justify-content: space-between; }
 .hero-dots, .hero-buttons { display: flex; align-items: center; gap: 8px; pointer-events: auto; }
 .hero-dots { gap: 0; margin-left: -10px; }
@@ -390,8 +405,9 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
   .card:hover .card-art .art { transform: scale(1.05); }
 }
 /* เปลี่ยนสี: ภาพเก่าจางออก ภาพใหม่จางเข้า */
-.card-art .art-out { position: absolute; inset: 0; animation: fade-out .35s var(--ease-out) forwards; }
-.card-art .art-in { animation: art-in .5s var(--ease-out); }
+.card-art .art-out, .detail-art .art-out { position: absolute; inset: 0; animation: fade-out .35s var(--ease-out) forwards; }
+.card-art .art-in, .detail-art .art-in { animation: art-in .5s var(--ease-out); }
+.detail-art { position: relative; }
 @keyframes art-in { from { opacity: 0; } }
 
 /* การ์ด/หมวด ค่อย ๆ โผล่ขึ้นตอนเลื่อนมาถึง (app.js ใส่คลาส is-in ให้) */
@@ -457,7 +473,7 @@ kbd {
 /* ---------- ท้ายหน้า ---------- */
 .site-footer { margin-top: 96px; padding-block: 48px 24px; background: var(--surface); font-size: 14px; color: var(--text-2); }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
-.site-footer .logo { display: block; margin-bottom: 12px; font-size: 18px; }
+.site-footer .logo { display: block; margin-bottom: 12px; padding: 0; font-size: 18px; }
 .footer-about p:last-child { max-width: 36em; margin: 0; }
 .site-footer h2 { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: var(--text); }
 .site-footer ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
@@ -614,6 +630,125 @@ kbd {
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast .icon { width: 18px; height: 18px; color: #4cc38a; }
 
+/* ---------- แผงค้นหา (สไลด์ลงมาจากแถบบน) ---------- */
+.search-panel {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 2;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, .08);
+  padding-bottom: 20px;
+}
+.search-panel.is-open { animation: search-down .4s var(--ease-out); }
+.search-panel.is-open .search-bar { animation: search-slide .5s var(--ease-out); }
+@keyframes search-down { from { opacity: 0; transform: translateY(-12px); } }
+@keyframes search-slide { from { opacity: 0; transform: translateX(32px); } }
+.search-bar {
+  display: flex; align-items: center; gap: 8px;
+  margin-top: 12px;
+}
+.search-bar > .icon { position: relative; left: 16px; margin-right: -32px; color: var(--text-3); pointer-events: none; }
+.search-bar input {
+  flex: 1; min-width: 0; height: 52px; padding: 0 16px 0 48px;
+  border: 0; border-radius: 999px; background: var(--surface);
+  font-size: 17px; /* 16px ขึ้นไป iPhone จะไม่ซูมเข้าเองตอนแตะช่อง */
+}
+.search-bar input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.search-bar input::-webkit-search-cancel-button { display: none; }
+.search-results { margin-top: 12px; }
+.search-label { margin: 8px 0; font-size: 13px; color: var(--text-3); }
+.search-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.search-chips .tab { min-height: 40px; }
+.result-list { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.result-item {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  width: 100%; padding: 6px 12px 6px 6px;
+  border: 0; border-radius: 14px; background: transparent; text-align: left;
+  transition: background-color .15s var(--ease);
+}
+.result-item:hover, .result-item:focus-visible { background: var(--surface); }
+.result-item .result-art { width: 56px; height: 56px; border-radius: 12px; background: var(--surface); }
+.result-item .result-art .art { width: 100%; height: 100%; display: block; }
+.result-item strong { display: block; font: 500 16px/1.3 var(--font-display); }
+.result-item small { font-size: 13px; color: var(--text-2); }
+.result-price { font: 500 15px/1 var(--font-display); font-variant-numeric: tabular-nums; }
+.result-item mark { background: none; color: var(--accent); }
+.search-all { margin-top: 8px; }
+.search-empty { margin: 16px 0 8px; color: var(--text-2); }
+.search-scrim {
+  position: fixed; inset: 0; z-index: 19;
+  background: rgba(10, 10, 12, .32);
+  animation: fade-in .3s var(--ease-out);
+}
+
+/* ---------- การ์ด: กดภาพหรือ "ดูสเปก" เพื่อเปิดรายละเอียด ---------- */
+.card-art { cursor: pointer; }
+.detail-link {
+  align-self: flex-start;
+  margin: -8px 0 8px; padding: 8px 0; min-height: 44px; /* พื้นที่กด 44px นิ้วแตะง่าย */
+  border: 0; background: none;
+  color: var(--accent); font-size: 14px; font-weight: 500;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(33, 85, 217, .35);
+}
+.detail-link:hover { text-decoration-color: currentColor; }
+
+/* ---------- หน้าต่างรายละเอียดสินค้า ---------- */
+.detail {
+  width: min(1040px, calc(100vw - 48px)); max-width: none;
+  max-height: calc(100dvh - 48px);
+  padding: 0; border: 0; border-radius: 28px;
+  background: #fff; color: var(--text);
+  overflow: hidden;
+}
+.detail::backdrop { background: rgba(10, 10, 12, .45); }
+.detail[open] { animation: rise-in .45s var(--ease-out); }
+.detail[open]::backdrop { animation: fade-in .45s var(--ease-out); }
+.detail.is-closing { animation: detail-out .25s var(--ease-out) forwards; }
+.detail.is-closing::backdrop { animation: fade-out .25s var(--ease-out) forwards; }
+@keyframes detail-out { to { opacity: 0; transform: translateY(16px); } }
+
+.detail-inner {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-height: calc(100dvh - 48px);
+}
+.sheet-handle { display: none; }
+.detail-close { position: absolute; top: 12px; right: 12px; z-index: 2; background: rgba(255, 255, 255, .85); }
+.detail-media {
+  grid-row: 1 / 3;
+  display: grid; align-content: center; justify-items: center; gap: 8px;
+  padding: 40px 32px;
+  background: var(--surface);
+}
+.detail-art { width: min(100%, 420px); aspect-ratio: 1; }
+.detail-art .art { width: 100%; height: 100%; display: block; }
+.detail-media .swatches { justify-content: center; margin: 0; }
+.detail-media .color-name { margin: 0; }
+.detail-info { overflow-y: auto; padding: 40px 32px 16px; }
+.detail-cat { margin: 0 0 4px; font-size: 14px; color: var(--text-2); }
+.detail-info h2 { margin: 0 0 8px; font: 500 clamp(28px, 3.2vw, 36px)/1.15 var(--font-display); letter-spacing: -0.02em; }
+.detail-about { margin: 0 0 12px; color: var(--text-2); }
+.detail-info .price-row { margin-top: 0; }
+.spec-title { margin: 28px 0 8px; font-size: 18px; font-weight: 500; }
+.spec-table { margin: 0; border-top: 1px solid var(--line); }
+.spec-table div {
+  display: grid; grid-template-columns: minmax(96px, 2fr) 5fr; gap: 16px;
+  padding: 12px 0; border-bottom: 1px solid var(--line);
+  font-size: 14px; line-height: 1.55;
+}
+.spec-table dt { color: var(--text-2); }
+.spec-table dd { margin: 0; }
+.spec-note { margin: 12px 0 0; font-size: 12px; color: var(--text-3); }
+.detail-buy {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 16px 32px 24px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+}
+.detail-buy-price { font: 500 20px/1.2 var(--font-display); font-variant-numeric: tabular-nums; }
+.detail-buy .btn { min-width: 180px; min-height: 48px; }
+
 /* ---------- จอแต่ละขนาด ---------- */
 @media (max-width: 1200px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -635,7 +770,10 @@ kbd {
   .field-search input { width: 100%; }
 }
 @media (max-width: 760px) {
-  .slide-inner { grid-template-columns: 1fr; gap: 8px; min-height: 0; padding-block: 40px 88px; }
+  .slide-inner {
+    grid-template-columns: 1fr; gap: 8px; align-content: center;
+    min-height: calc(100svh - var(--header-h)); padding-block: 32px 128px;
+  }
   .slide-title { font-size: 40px; }
   .slide-sub { font-size: 16px; }
   .slide-art { width: min(100%, 360px); }
@@ -644,6 +782,41 @@ kbd {
   .footer-grid { grid-template-columns: 1fr 1fr; }
   .footer-about { grid-column: 1 / -1; }
 }
+/* มือถือ (รวมจอ 6.5–6.9 นิ้ว ≈ กว้าง 384–440px):
+   หน้ารายละเอียดเป็นแผ่นเลื่อนขึ้นจากขอบล่างแบบ One UI ปุ่มซื้อติดขอบล่าง นิ้วโป้งกดถึง */
+@media (max-width: 760px) {
+  .detail {
+    width: 100vw; max-height: 94dvh;
+    margin: auto 0 0; border-radius: 28px 28px 0 0;
+  }
+  .detail[open] { animation: sheet-up .5s var(--ease-out); }
+  .detail.is-closing { animation: sheet-down .3s var(--ease-out) forwards; }
+  @keyframes sheet-up { from { transform: translateY(100%); } }
+  @keyframes sheet-down { to { transform: translateY(100%); } }
+  .detail-inner {
+    display: flex; flex-direction: column;
+    max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain;
+  }
+  .sheet-handle {
+    display: block; position: sticky; top: 0; z-index: 3;
+    width: 40px; height: 4px; margin: 10px auto -14px; border-radius: 2px;
+    background: rgba(23, 23, 23, .2);
+  }
+  /* ปุ่มปิดติดอยู่มุมขวาบนตลอด แม้เลื่อนดูสเปกลงไปไกล */
+  .detail-close { position: sticky; top: 8px; right: auto; align-self: flex-end; flex: none; margin: 4px 12px -48px 0; }
+  .detail-media { padding: 28px 20px 16px; }
+  .detail-art { width: min(80%, 300px); }
+  .detail-info { overflow: visible; padding: 20px 20px 8px; }
+  .spec-table div { grid-template-columns: minmax(88px, 2fr) 5fr; gap: 12px; }
+  .detail-buy {
+    position: sticky; bottom: 0;
+    padding: 12px 20px max(16px, env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(0, 0, 0, .06);
+  }
+  .detail-buy .btn { flex: 1; min-width: 0; }
+  .search-bar input { height: 48px; }
+}
+
 @media (max-width: 480px) {
   .grid { gap: 12px; }
   .card { padding: 16px 12px 16px; border-radius: 16px; }
