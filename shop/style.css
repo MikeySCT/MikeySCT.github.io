@@ -221,7 +221,7 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 /* แผ่นเนื้อหาที่เลื่อนขึ้นมาทับ: พื้นขาว มุมบนโค้ง มีเงาบาง ๆ ด้านบน */
 /* --free-scroll = "ระยะฟรี" ที่เลื่อนได้ก่อนแผ่นเนื้อหาจะเริ่มขึ้นมาปิด
    (ระหว่างนี้แบนเนอร์ยังเห็นเต็ม ๆ กดปุ่มได้สบาย) อยากได้ยาวขึ้น/สั้นลง แก้ตัวเลขนี้ */
-:root { --free-scroll: 36svh; }
+:root { --free-scroll: 28.8svh; } /* เดิม 36svh ลดลง 20% */
 .over-hero {
   margin-top: var(--free-scroll);
   position: relative; z-index: 1;
@@ -452,7 +452,9 @@ h1, h2, h3, p { overflow-wrap: anywhere; }
 .price-old { font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .save { display: flex; flex-wrap: wrap; gap: 0 12px; min-height: 20px; margin: 4px 0 0; font-size: 13px; line-height: 20px; color: var(--accent); }
 .stock-note { color: var(--warn); }
-.card .btn { width: 100%; margin-top: 16px; }
+/* ปุ่มท้ายการ์ด: "ดูรายละเอียด" (ปุ่มรอง) อยู่บน "ใส่ตะกร้า" (ปุ่มหลัก) เรียงลงมา กว้างเต็มการ์ด */
+.card-actions { display: grid; gap: 8px; margin-top: 16px; }
+.card-actions .btn { width: 100%; }
 
 /* ---------- บริการของร้าน ---------- */
 .services {
@@ -680,16 +682,8 @@ kbd {
   animation: fade-in .3s var(--ease-out);
 }
 
-/* ---------- การ์ด: กดภาพหรือ "ดูสเปก" เพื่อเปิดรายละเอียด ---------- */
+/* ---------- การ์ด: กดภาพหรือปุ่ม "ดูรายละเอียด" เพื่อเปิดรายละเอียด ---------- */
 .card-art { cursor: pointer; }
-.detail-link {
-  align-self: flex-start;
-  margin: -8px 0 8px; padding: 8px 0; min-height: 44px; /* พื้นที่กด 44px นิ้วแตะง่าย */
-  border: 0; background: none;
-  color: var(--accent); font-size: 14px; font-weight: 500;
-  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(33, 85, 217, .35);
-}
-.detail-link:hover { text-decoration-color: currentColor; }
 
 /* ---------- หน้าต่างรายละเอียดสินค้า ---------- */
 .detail {
