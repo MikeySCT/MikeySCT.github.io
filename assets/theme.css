@@ -1,0 +1,101 @@
+/* =========================================================
+   theme.css — ธีมกลางที่ใช้ร่วมกันทุกโปรเจกต์ (ร้านค้า + เกม)
+   แก้สีหรือฟอนต์ที่นี่ที่เดียว ทุกหน้าจะเปลี่ยนตาม
+   ========================================================= */
+:root {
+  /* สีพื้นฐาน (ธีมมืด ให้เข้ากับหน้าลอนเชอร์) */
+  --bg: #0e141b;       /* พื้นหลังหลัก */
+  --panel: #17212c;    /* พื้นกล่อง/การ์ด */
+  --panel-2: #1d2936;  /* พื้นกล่องที่ซ้อนอยู่ข้างใน */
+  --line: #263444;     /* เส้นขอบ */
+  --fg: #e6edf3;       /* ตัวอักษรหลัก */
+  --muted: #8a9bad;    /* ตัวอักษรรอง */
+  --accent: #f0a83a;   /* ส้มอำพัน ปุ่มหลัก */
+  --shop: #2bb3a0;     /* สีประจำร้านค้า */
+  --quiz: #8b6cf0;     /* สีประจำเกม */
+  --good: #3fb950;     /* สีสำเร็จ/ถูก */
+  --bad: #f85149;      /* สีผิดพลาด/ผิด */
+
+  /* ฟอนต์ */
+  --font-display: "Chakra Petch", "IBM Plex Sans Thai", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans Thai", system-ui, sans-serif;
+
+  --radius: 10px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+/* ทำให้แอตทริบิวต์ hidden ซ่อนได้จริงเสมอ
+   (ถ้าไม่มีบรรทัดนี้ คลาสที่ตั้ง display: grid/flex จะทำให้ของที่สั่ง hidden โผล่ออกมา) */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* กล่องจัดกลางหน้า */
+.wrap {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.25; }
+
+/* ปุ่มมาตรฐาน: ใส่ class="btn" แล้วเติม btn-primary / btn-ghost */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--fg);
+  font: 600 0.95rem var(--font-body);
+  cursor: pointer;
+  text-decoration: none;
+  transition: filter .15s ease, transform .1s ease;
+}
+.btn:hover { filter: brightness(1.15); }
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: .45; cursor: not-allowed; filter: none; transform: none; }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #1a1206;
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: .03em;
+}
+.btn-ghost { background: transparent; }
+
+/* เส้นโฟกัสเวลาใช้คีย์บอร์ด (ช่วยเรื่องการเข้าถึง) */
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ลิงก์กลับหน้ารวมผลงาน */
+.back-link {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: .9rem;
+}
+.back-link:hover { color: var(--fg); }
+
+/* ซ่อนข้อความไว้ให้โปรแกรมอ่านหน้าจอเท่านั้น */
+.sr-only {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
