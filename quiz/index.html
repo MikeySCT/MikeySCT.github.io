@@ -4,23 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bug Quest · เกมตอบคำถาม RPG</title>
-<meta name="description" content="เกมตอบคำถามแบบ RPG ตอบถูกเพื่อโจมตีมอนสเตอร์ 5 ด่าน เก็บเลเวล ใช้ยา และทำคะแนนสูงสุด">
+<meta name="description" content="เกมตอบคำถามแบบ RPG 2 ดันเจียน (เว็บ และ ยานยนต์) ตอบถูกเพื่อโจมตีมอนสเตอร์ มีเพลง 8-bit เก็บเลเวล ใช้ยา และทำคะแนนสูงสุด">
 <meta name="theme-color" content="#0b0d14">
-<!-- ?v=6 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 6 → 7) ทุกที่ในไฟล์นี้
+<!-- ?v=7 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 7 → 8) ทุกที่ในไฟล์นี้
      เบราว์เซอร์ของผู้เข้าชมจะได้โหลดไฟล์ใหม่ทันที ไม่ใช้ของเก่าที่จำไว้ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ฟอนต์: IBM Plex Sans Thai (ข้อความ) + Press Start 2P (ตัวเลข/ป้ายแบบเกมพิกเซล) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Press+Start+2P&display=swap">
 <!-- ธีมมืดที่ใช้ร่วมกับหน้ารวมผลงาน -->
-<link rel="stylesheet" href="../assets/theme.css?v=6">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="../assets/theme.css?v=7">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
 <!-- ไอคอนเส้น (ดัดแปลงจาก Lucide, ISC License) -->
 <svg class="sprite-sheet" aria-hidden="true">
   <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m11 19-7-7 7-7M20 12H4"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></symbol>
 </svg>
 
 <header class="wrap game-header">
@@ -29,17 +31,27 @@
     <span>ผลงานทั้งหมด</span>
   </a>
   <p class="logo">BUG QUEST</p>
-  <p class="best">สถิติสูงสุด <span class="px" id="bestScore">0</span></p>
+  <div class="header-right">
+    <p class="best">สถิติ <span class="px" id="bestScore">0</span></p>
+    <!-- ปุ่มเปิด/ปิดเสียง (จำค่าไว้ในเครื่อง) -->
+    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true" aria-label="เสียง: เปิด">
+      <svg class="icon" aria-hidden="true"><use href="#i-sound"/></svg>
+    </button>
+  </div>
 </header>
 
 <main class="wrap">
 
-  <!-- ================= หน้าจอ 1: เริ่มเกม / เลือกอาชีพ ================= -->
+  <!-- ================= หน้าจอ 1: เลือกดันเจียน + อาชีพ ================= -->
   <section id="screen-start" class="screen start" aria-labelledby="startTitle">
     <div class="start-text">
       <h1 id="startTitle">ปราบบั๊กให้หมดก่อนเว็บล่ม</h1>
       <!-- คำทับศัพท์ใส่ใน nowrap กันเบราว์เซอร์ตัดคำผิดที่ (เช่น "คริติ/คอล") -->
       <p class="lead">ตอบคำถามให้ถูกเพื่อโจมตี ตอบผิดหรือหมดเวลาจะโดนโจมตีกลับ ตอบเร็วติด<span class="nowrap">คริติคอล</span> ตอบถูกต่อกันได้<span class="nowrap">คอมโบ</span></p>
+
+      <h2 class="pick-title" id="dungeonTitle">เลือกดันเจียน</h2>
+      <!-- การ์ดดันเจียนสร้างจาก DUNGEONS ใน questions.js -->
+      <div class="dungeons" id="dungeonList" role="radiogroup" aria-labelledby="dungeonTitle"></div>
 
       <h2 class="pick-title" id="pickTitle">เลือกอาชีพ</h2>
       <!-- การ์ดอาชีพสร้างจาก CLASSES ใน questions.js -->
@@ -48,7 +60,7 @@
       <button class="btn btn-primary start-btn" id="startBtn" type="button">เริ่มผจญภัย</button>
     </div>
 
-    <!-- รายชื่อด่าน: มอนสเตอร์ 5 ตัวที่ต้องเจอ (สร้างจาก MONSTERS) -->
+    <!-- รายชื่อด่าน: มอนสเตอร์ 5 ตัวของดันเจียนที่เลือก -->
     <aside class="roster" aria-labelledby="rosterTitle">
       <h2 class="roster-title" id="rosterTitle">ด่านทั้งหมด</h2>
       <ol class="roster-list" id="roster"></ol>
@@ -59,7 +71,7 @@
   <section id="screen-battle" class="screen battle" aria-label="การต่อสู้" hidden>
 
     <!-- สนามรบ: ผู้เล่น (ซ้าย) vs มอนสเตอร์ (ขวา) -->
-    <div class="arena">
+    <div class="arena" id="arena">
       <div class="fighter player" id="playerBox">
         <div class="hud">
           <div class="hud-row">
@@ -89,12 +101,18 @@
         </div>
         <div class="stage-sprite" id="enemySprite"></div>
       </div>
+
+      <!-- ป้ายเปิดตัวด่าน (โผล่ขึ้นมาสั้น ๆ ตอนเริ่มด่านใหม่) -->
+      <div class="stage-intro" id="stageIntro" aria-hidden="true">
+        <span class="px stage-intro-tag" id="introTag">STAGE 1</span>
+        <strong id="introName">บั๊กตัวน้อย</strong>
+      </div>
     </div>
 
     <!-- บรรทัดบอกเหตุการณ์ล่าสุด -->
     <p class="log" id="log" aria-live="polite"></p>
 
-    <!-- กล่องคำถาม -->
+    <!-- กล่องคำถาม (บนมือถือจะชิดขอบล่าง นิ้วโป้งกดคำตอบได้ง่าย) -->
     <div class="question-box">
       <div class="q-top">
         <span class="topic" id="topic">หมวด</span>
@@ -105,15 +123,14 @@
       <h2 class="q" id="questionText">คำถาม</h2>
       <!-- ปุ่มตัวเลือก 4 ปุ่ม สร้างใน game.js (กดเลข 1-4 บนคีย์บอร์ดได้ด้วย) -->
       <div class="choices" id="choices"></div>
-    </div>
-
-    <div class="actions">
-      <button class="btn btn-secondary potion-btn" id="potionBtn" type="button">
-        <span class="potion-icon" id="potionIcon"></span>
-        <span>ใช้ยา</span>
-        <span class="px potion-count" id="potionCount">2</span>
-      </button>
-      <p class="hint">กด <kbd>1</kbd>–<kbd>4</kbd> เพื่อตอบ · <kbd>P</kbd> ใช้ยา</p>
+      <div class="actions">
+        <button class="btn btn-secondary potion-btn" id="potionBtn" type="button">
+          <span class="potion-icon" id="potionIcon"></span>
+          <span>ใช้ยา</span>
+          <span class="px potion-count" id="potionCount">2</span>
+        </button>
+        <p class="hint">กด <kbd>1</kbd>–<kbd>4</kbd> เพื่อตอบ · <kbd>P</kbd> ใช้ยา</p>
+      </div>
     </div>
   </section>
 
@@ -131,9 +148,10 @@
 
 </main>
 
-<!-- ลำดับสำคัญ: ตัววาดพิกเซล → ข้อมูลเกม → ระบบเกม -->
-<script src="sprites.js?v=6"></script>
-<script src="questions.js?v=6"></script>
-<script src="game.js?v=6"></script>
+<!-- ลำดับสำคัญ: ตัววาดพิกเซล → เสียง → ข้อมูลเกม → ระบบเกม -->
+<script src="sprites.js?v=7"></script>
+<script src="audio.js?v=7"></script>
+<script src="questions.js?v=7"></script>
+<script src="game.js?v=7"></script>
 </body>
 </html>
