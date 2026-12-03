@@ -258,6 +258,57 @@
 .result-stats .is-score dd { font-size: 20px; color: var(--accent); }
 .result-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 
+/* ---------- หน้าเลือกดันเจียน: แอนิเมชันเล็กน้อย ---------- */
+/* เปิดหน้ามา: หัวข้อ การ์ด และปุ่ม ค่อย ๆ ลอยขึ้นตามกันทีละชิ้น */
+.start .start-text > *, .start .roster { animation: rise .6s var(--ease) both; }
+.start .start-text > :nth-child(2) { animation-delay: 60ms; }
+.start .start-text > :nth-child(3) { animation-delay: 120ms; }
+.start .start-text > :nth-child(4) { animation-delay: 160ms; }
+.start .start-text > :nth-child(5) { animation-delay: 220ms; }
+.start .start-text > :nth-child(6) { animation-delay: 260ms; }
+.start .start-text > :nth-child(7) { animation-delay: 320ms; }
+.start .roster { animation-delay: 180ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+/* ตัวที่ถูกเลือก (ดันเจียน/อาชีพ) ขยับหายใจ ให้รู้ว่ากำลังเลือกตัวนี้อยู่ */
+.class-card[aria-checked="true"] .sprite,
+.dungeon-card[aria-checked="true"] .sprite { animation: idle 1s steps(2) infinite; }
+
+/* รายชื่อด่าน: สไลด์เข้ามาทีละตัวทุกครั้งที่เปลี่ยนดันเจียน (--i มาจาก game.js) */
+.roster-item { animation: slide-in .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms + 200ms); }
+@keyframes slide-in { from { opacity: 0; transform: translateX(24px); } }
+/* บอสในรายชื่อ: ขยับหายใจช้า ๆ ให้ดูน่าเกรงขาม */
+.roster-item.is-boss .sprite { animation: idle 1.4s steps(2) infinite; }
+
+/* ---------- ประตูดันเจียน (ตอนกดเริ่มผจญภัย) ---------- */
+.gate { position: fixed; inset: 0; z-index: 50; overflow: hidden; pointer-events: none; }
+.gate-door {
+  position: absolute; top: 0; bottom: 0; width: 50.5%;
+  background-color: var(--raised);
+  /* ลายก้อนอิฐแบบพิกเซล */
+  background-image:
+    linear-gradient(rgba(5, 6, 10, .55) 3px, transparent 3px),
+    linear-gradient(90deg, rgba(5, 6, 10, .55) 3px, transparent 3px);
+  background-size: 48px 24px;
+}
+.gate-door.left  { left: 0;  --dir: -100%; transform: translateX(-100%); border-right: 4px solid var(--accent); }
+.gate-door.right { right: 0; --dir: 100%;  transform: translateX(100%);  border-left: 4px solid var(--accent); }
+.gate.is-closing .gate-door { animation: door-close .4s steps(6) forwards; }
+.gate.is-opening .gate-door { transform: none; animation: door-open .5s steps(6) forwards; }
+@keyframes door-close { to { transform: none; } }
+@keyframes door-open { to { transform: translateX(var(--dir)); } }
+.gate-label {
+  position: absolute; inset: 0; z-index: 1;
+  display: grid; place-content: center; justify-items: center; gap: 12px;
+  opacity: 0;
+}
+.gate-label .px { font-size: 12px; color: var(--accent); }
+.gate-label strong { padding: 8px 16px; background: var(--bg); font-size: 22px; font-weight: 500; }
+.gate.is-closing .gate-label { animation: label-in .25s .35s steps(3) both; }
+.gate.is-opening .gate-label { opacity: 1; animation: label-out .15s steps(2) forwards; }
+@keyframes label-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes label-out { to { opacity: 0; } }
+
 /* ---------- จอเล็ก ---------- */
 @media (max-width: 880px) {
   .start { grid-template-columns: 1fr; gap: 32px; }
@@ -300,6 +351,13 @@
   .potion-btn { min-height: 44px; }
   .potion-icon .sprite { width: 36px; height: 36px; }
   .actions { margin-top: 10px; }
+}
+/* มือถือ: อาชีพ 4 แบบเรียงเป็นตาราง 2 × 2 การ์ดแนวตั้งกะทัดรัด หน้าจะได้ไม่ยาวเกิน */
+@media (max-width: 600px) {
+  .classes { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .class-card { grid-template-columns: 1fr; justify-items: center; gap: 2px; padding: 12px 8px; text-align: center; }
+  .class-card .sprite { grid-row: auto; width: 54px; height: 54px; margin-bottom: 4px; }
+  .class-desc { font-size: 12px; }
 }
 /* มือถือจอสูง (ส่วนใหญ่ 6.5–6.9 นิ้ว): มีที่เหลือ ขยายตัวละครเป็น 5 เท่าของพิกเซล ให้เต็มจอสวย ๆ */
 @media (max-width: 600px) and (min-height: 780px) {
