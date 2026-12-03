@@ -126,6 +126,31 @@ const AUDIO = (() => {
       ],
       drums: "k.h.s.h.kkh.s.h.",
     },
+    // ศึกบอสดันเจียนยานยนต์ "Overheat": ดุดัน เร่งเร้า เบสวิ่ง 16 ส่วนตลอด (D minor, 168 bpm)
+    overheat: {
+      bpm: 168,
+      lead: [
+        "D5 - D5 - F5 - D5 - G5 - F5 - E5 - C5 -",
+        "D5 - - - A4 - - - C5 - D5 - . . . .",
+        "F5 - F5 - A5 - F5 - A#5 - A5 - G5 - E5 -",
+        "F5 - - - E5 - - - C#5 - - - . . . .",
+        "D6 - . D6 C6 - A#5 - A5 - G5 - F5 - E5 -",
+        "F5 - G5 - A5 - - - D5 - - - . . . .",
+        "A#5 - A5 - G5 - F5 - G5 - A5 - A#5 - C6 -",
+        "A5 - - - C#6 - - - D6 - - - . . . .",
+      ],
+      bass: [
+        "D2 D3 D2 D3 D2 D3 D2 D3 D2 D3 D2 D3 D2 D3 D2 D3",
+        "A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2",
+        "A#1 A#2 A#1 A#2 A#1 A#2 A#1 A#2 A#1 A#2 A#1 A#2 A#1 A#2 A#1 A#2",
+        "A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2",
+        "D2 D3 D2 D3 D2 D3 D2 D3 D2 D3 D2 D3 D2 D3 D2 D3",
+        "D2 D3 D2 D3 D2 D3 D2 D3 F2 F3 F2 F3 F2 F3 F2 F3",
+        "G1 G2 G1 G2 G1 G2 G1 G2 G1 G2 G1 G2 G1 G2 G1 G2",
+        "A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2 A1 A2",
+      ],
+      drums: "k.hsk.hsk.hskkhs",
+    },
     // ดันเจียนบั๊กเว็บ "Debug Dungeon": ลึกลับนิด ๆ จังหวะกลาง (A minor, 128 bpm)
     debug: {
       bpm: 128,
@@ -209,6 +234,8 @@ const AUDIO = (() => {
     wrong:   t => tone(240, t, 0.28, { wave: "square", vol: 0.3, slide: 90 }),
     hurt:    t => { hiss(t, 0.16, { vol: 0.5, type: "lowpass", cut: 1500 }); tone(120, t, 0.16, { wave: "square", vol: 0.25, slide: 60 }); },
     potion:  t => tone(420, t, 0.24, { wave: "triangle", vol: 0.6, slide: 1300 }),
+    dodge:   t => { hiss(t, 0.14, { vol: 0.35, type: "bandpass", cut: 3000 }); tone(900, t, 0.12, { vol: 0.2, slide: 1800 }); },
+    gate:    t => { tone(70, t, 0.35, { wave: "triangle", vol: 0.9, slide: 40 }); hiss(t, 0.25, { vol: 0.3, type: "lowpass", cut: 600 }); },
     levelup: t => ["C5", "E5", "G5", "C6", "E6", "G6"].forEach((n, i) => tone(freq(n), t + i * 0.06, 0.1)),
     stage:   t => { tone(freq("A5"), t, 0.08); tone(freq("E6"), t + 0.1, 0.14); },
     boss:    t => ["E3", "D#3", "E3", "B2"].forEach((n, i) => tone(freq(n), t + i * 0.16, 0.18, { wave: "square", vol: 0.35 })),
