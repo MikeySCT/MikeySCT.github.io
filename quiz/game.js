@@ -108,8 +108,9 @@ function renderClasses() {
 // รายชื่อด่านทางขวา: มอนสเตอร์ทั้ง 5 ตัวของดันเจียนที่เลือก
 function renderRoster() {
   const list = currentDungeon().monsters;
+  // style="--i" = ลำดับ ใช้หน่วงเวลาให้แต่ละแถวสไลด์เข้ามาทีละตัว
   $("roster").innerHTML = list.map((m, i) => `
-    <li class="roster-item${m.boss ? " is-boss" : ""}">
+    <li class="roster-item${m.boss ? " is-boss" : ""}" style="--i:${i}">
       ${SPRITES.svg(m.sprite)}
       <div>
         <span class="roster-name">${m.name}</span>
@@ -158,13 +159,33 @@ radioGroup("dungeonList", "data-dungeon", () => DUNGEONS.map(d => d.id), () => s
 function startGame() {
   AUDIO.unlock();              // เบราว์เซอร์ยอมให้มีเสียงหลังผู้ใช้กดปุ่มเท่านั้น
   AUDIO.sfx("start");
-  state = newState();
-  $("playerSprite").innerHTML = SPRITES.svg(state.cls.sprite, state.cls.name);
-  $("playerName").textContent = state.cls.name;
-  $("potionIcon").innerHTML = SPRITES.svg("potion");
-  showScreen("battle");
-  AUDIO.play(state.dungeon.music); // เพลงประจำดันเจียน
-  spawnMonster();
+  $("startBtn").disabled = true; // กันกดซ้ำระหว่างประตูกำลังปิด
+  // ประตูดันเจียนปิดลง → สลับเป็นหน้าต่อสู้ → ประตูเปิดออก
+  enterGate(() => {
+    state = newState();
+    $("playerSprite").innerHTML = SPRITES.svg(state.cls.sprite, state.cls.name);
+    $("playerName").textContent = state.cls.name;
+    $("potionIcon").innerHTML = SPRITES.svg("potion");
+    showScreen("battle");
+    $("startBtn").disabled = false;
+    AUDIO.play(state.dungeon.music); // เพลงประจำดันเจียน
+    spawnMonster();
+  });
+}
+
+// แอนิเมชันประตูดันเจียน: บานซ้าย-ขวาปิดเข้าหากัน มีชื่อดันเจียนตรงกลาง แล้วเปิดออก
+function enterGate(onClosed) {
+  if (reduceMotion.matches) { onClosed(); return; }
+  const gate = $("gate");
+  $("gateName").textContent = currentDungeon().name;
+  gate.hidden = false;
+  gate.className = "gate is-closing";
+  setTimeout(() => AUDIO.sfx("gate"), 380);   // เสียงประตูกระแทกตอนปิดสนิท
+  setTimeout(() => {
+    onClosed();
+    gate.className = "gate is-opening";
+    setTimeout(() => { gate.hidden = true; }, 550);
+  }, 950);
 }
 
 function spawnMonster() {
@@ -193,7 +214,11 @@ function spawnMonster() {
   $("stageIntro").classList.toggle("is-boss", !!m.boss);
   animate("stageIntro", "is-showing");
   AUDIO.sfx(m.boss ? "boss" : "stage");
-  if (m.boss) shake("hard");
+  if (m.boss) {
+    shake("hard");
+    // ดันเจียนที่มีเพลงบอสแยก: เปลี่ยนเพลงหลังเสียงเปิดตัวบอสจบ
+    if (state.dungeon.bossMusic) setTimeout(() => AUDIO.play(state.dungeon.bossMusic), 700);
+  }
 
   setTimeout(nextQuestion, reduceMotion.matches ? 500 : m.boss ? 1900 : 1300);
 }
@@ -287,7 +312,7 @@ function playerAttack(seconds) {
 
   // ดาเมจ = พลังโจมตี + โบนัสคอมโบ (× คริติคอลถ้าตอบเร็ว)
   const comboBonus = Math.min(state.combo - 1, SETTINGS.comboMax) * SETTINGS.comboBonus;
-  const isCrit = seconds <= SETTINGS.quickTime;
+  const isCrit = seconds <= (state.cls.quick || SETTINGS.quickTime); // โรกมีช่วงเวลาติดคริยาวกว่า
   let dmg = state.atk + comboBonus;
   if (isCrit) dmg = Math.round(dmg * state.cls.crit);
 
@@ -309,9 +334,23 @@ function playerAttack(seconds) {
 // มอนสเตอร์โจมตี (ตอบผิดหรือหมดเวลา)
 function enemyAttack(timeout) {
   state.combo = 0;
-  const dmg = state.enemy.atk;
+  const why = timeout ? "หมดเวลา" : "ตอบผิด";
+
+  // โรก: มีโอกาสหลบการโจมตีได้ทั้งหมด
+  if (Math.random() < (state.cls.dodge || 0)) {
+    setLog(`${why} · แต่หลบการโจมตีของ ${state.enemy.name} ได้`);
+    AUDIO.sfx("dodge");
+    animate("enemyBox", "lunge");
+    floatText("playerSprite", "MISS", "heal");
+    updateHUD();
+    setTimeout(nextQuestion, 1600);
+    return;
+  }
+
+  // ผู้กล้าโล่: ลดดาเมจตามค่า defense (ปัดเป็นจำนวนเต็ม อย่างน้อย 1)
+  const dmg = Math.max(1, Math.round(state.enemy.atk * (1 - (state.cls.defense || 0))));
   state.hp = Math.max(0, state.hp - dmg);
-  setLog(`${timeout ? "หมดเวลา" : "ตอบผิด"} · ${state.enemy.name} โจมตีคุณ ${dmg} หน่วย`);
+  setLog(`${why} · ${state.enemy.name} โจมตีคุณ ${dmg} หน่วย${state.cls.defense ? " (โล่ช่วยกันไว้)" : ""}`);
   AUDIO.sfx("wrong");
   setTimeout(() => AUDIO.sfx("hurt"), 120);
   shake(state.enemy.boss ? "hard" : "soft");
