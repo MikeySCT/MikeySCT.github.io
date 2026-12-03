@@ -6,15 +6,15 @@
 <title>Bug Quest · เกมตอบคำถาม RPG</title>
 <meta name="description" content="เกมตอบคำถามแบบ RPG 2 ดันเจียน (เว็บ และ ยานยนต์) ตอบถูกเพื่อโจมตีมอนสเตอร์ มีเพลง 8-bit เก็บเลเวล ใช้ยา และทำคะแนนสูงสุด">
 <meta name="theme-color" content="#0b0d14">
-<!-- ?v=7 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 7 → 8) ทุกที่ในไฟล์นี้
+<!-- ?v=8 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 8 → 9) ทุกที่ในไฟล์นี้
      เบราว์เซอร์ของผู้เข้าชมจะได้โหลดไฟล์ใหม่ทันที ไม่ใช้ของเก่าที่จำไว้ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ฟอนต์: IBM Plex Sans Thai (ข้อความ) + Press Start 2P (ตัวเลข/ป้ายแบบเกมพิกเซล) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Press+Start+2P&display=swap">
 <!-- ธีมมืดที่ใช้ร่วมกับหน้ารวมผลงาน -->
-<link rel="stylesheet" href="../assets/theme.css?v=7">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="../assets/theme.css?v=8">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 
@@ -148,10 +148,20 @@
 
 </main>
 
+<!-- ประตูดันเจียน: ปิดลงตอนกด "เริ่มผจญภัย" แล้วเปิดออกเข้าสู่ฉากต่อสู้ -->
+<div class="gate" id="gate" aria-hidden="true" hidden>
+  <i class="gate-door left"></i>
+  <i class="gate-door right"></i>
+  <div class="gate-label">
+    <span class="px">ENTER</span>
+    <strong id="gateName">ดันเจียน</strong>
+  </div>
+</div>
+
 <!-- ลำดับสำคัญ: ตัววาดพิกเซล → เสียง → ข้อมูลเกม → ระบบเกม -->
-<script src="sprites.js?v=7"></script>
-<script src="audio.js?v=7"></script>
-<script src="questions.js?v=7"></script>
-<script src="game.js?v=7"></script>
+<script src="sprites.js?v=8"></script>
+<script src="audio.js?v=8"></script>
+<script src="questions.js?v=8"></script>
+<script src="game.js?v=8"></script>
 </body>
 </html>
