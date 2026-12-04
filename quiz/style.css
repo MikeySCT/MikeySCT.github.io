@@ -202,7 +202,8 @@
 .choice.right .key { color: var(--good); }
 .choice.wrong .key { color: var(--bad); }
 
-.actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+/* แถวปุ่มใต้ตัวเลือก (สกิล + ยา) จัดวางอยู่ในหมวด "สกิล" ด้านล่าง */
+.actions { margin-top: 12px; }
 
 /* ---------- ความรู้สึกตอนเล่น ---------- */
 /* ตัวละครหายใจขยับขึ้นลงเบา ๆ แบบเกมพิกเซล (2 เฟรม) — ผู้ใช้ที่ปิดการเคลื่อนไหวจะไม่เห็น */
@@ -241,7 +242,57 @@
 .potion-btn { min-height: 48px; padding: 0 16px 0 8px; }
 .potion-icon .sprite { width: 36px; height: 36px; }
 .potion-count { font-size: 11px; color: var(--accent); }
-.hint { display: flex; align-items: center; gap: 4px; margin: 0; font-size: 13px; color: var(--text-3); }
+.hint { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 12px 0 0; font-size: 13px; color: var(--text-3); }
+
+/* ---------- สกิล ---------- */
+/* หน้าเลือกอาชีพ: รายการสกิล 3 อันของอาชีพที่เลือก */
+.skill-preview { margin-top: 16px; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.skill-preview-title { margin: 0 0 12px; font-size: 14px; font-weight: 500; color: var(--text-2); }
+.skill-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.skill-row { display: grid; grid-template-columns: 56px 1fr; align-items: start; gap: 12px; }
+.skill-tag {
+  display: grid; place-items: center; height: 24px; border-radius: 6px;
+  background: var(--raised); color: var(--text-2); font-size: 8px;
+}
+.skill-row.is-ult .skill-tag { background: var(--accent); color: #1a1205; }
+.skill-row-name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-weight: 500; }
+.skill-row-cost { font-size: 12px; font-weight: 400; color: var(--text-3); }
+.skill-row-desc { display: block; font-size: 13px; line-height: 1.5; color: var(--text-2); }
+
+/* หน้าต่อสู้: ปุ่มสกิล 3 ปุ่ม + ปุ่มยา อยู่แถวเดียวกัน */
+.actions { display: grid; grid-template-columns: 1fr auto; align-items: stretch; gap: 8px; }
+.skills { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.skill-btn {
+  position: relative; overflow: hidden;
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 2px 8px;
+  min-height: 52px; padding: 6px 10px 8px;
+  border: 1px solid var(--line-strong); border-radius: 10px;
+  background: var(--raised); text-align: left;
+  transition: border-color .15s var(--ease), background-color .15s var(--ease), opacity .15s var(--ease);
+}
+.skill-btn .key { grid-row: span 2; }
+.skill-name { font-size: 14px; font-weight: 500; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.skill-state { font-size: 8px; color: var(--good); }
+.skill-btn:hover:not(:disabled) { border-color: rgba(238, 240, 245, .4); }
+.skill-btn:disabled { cursor: default; opacity: .5; }
+.skill-btn:disabled .skill-state { color: var(--text-3); }
+/* อันติ: ขอบทอง + หลอดชาร์จด้านล่าง เต็มแล้วพื้นเป็นสีทองอ่อน */
+.skill-btn.is-ult { border-color: rgba(240, 168, 58, .5); }
+.skill-btn.is-ult .skill-state { color: var(--accent); }
+.skill-btn.is-ult.is-full { border-color: var(--accent); background: rgba(240, 168, 58, .14); opacity: 1; }
+.skill-charge { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: #05060a; }
+.skill-charge b { display: block; height: 100%; background: var(--accent); transform: scaleX(0); transform-origin: left center; transition: transform .3s var(--ease); }
+
+/* ตัวเลือกที่โดนสกิลตาทิพย์ตัดทิ้ง */
+.choice.is-cut { opacity: .3; text-decoration: line-through; }
+
+/* ป้ายบัฟที่ทำงานอยู่ */
+.buffs { display: flex; flex-wrap: wrap; gap: 4px; }
+.buff { padding: 2px 8px; border-radius: 6px; background: rgba(76, 195, 138, .14); color: var(--good); font-size: 12px; white-space: nowrap; }
+
+/* ใช้สกิล: ตัวละครสว่างวาบ 1 ครั้ง / อันติ: ป้ายกลางสนามสีทอง */
+.cast .stage-sprite { animation: flash .3s steps(2); }
+.stage-intro.is-ult .stage-intro-tag { font-size: 14px; }
 
 /* ---------- หน้าสรุปผล ---------- */
 .result { display: grid; justify-items: center; text-align: center; }
@@ -350,7 +401,19 @@
   .choice { min-height: 50px; padding: 6px 12px 6px 8px; font-size: 15px; }
   .potion-btn { min-height: 44px; }
   .potion-icon .sprite { width: 36px; height: 36px; }
-  .actions { margin-top: 10px; }
+  .actions { margin-top: 10px; gap: 6px; }
+
+  /* ปุ่มสกิลบนมือถือ: ไม่มีคีย์บอร์ด เลยซ่อนป้าย Q/W/E ให้ชื่อสกิลมีที่ */
+  .skills { gap: 6px; }
+  .skill-btn { grid-template-columns: 1fr; min-height: 48px; padding: 6px 6px 8px; text-align: center; justify-items: center; }
+  .skill-btn .key { display: none; }
+  .skill-name { font-size: 12px; max-width: 100%; }
+  .potion-btn { padding: 0 8px 0 4px; gap: 2px; }
+  .potion-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .potion-icon .sprite { width: 32px; height: 32px; }
+  .q-top { flex-wrap: wrap; gap: 6px 8px; }
+  .buff { font-size: 11px; padding: 1px 6px; }
+  .skill-preview { padding: 12px; }
 }
 /* มือถือ: อาชีพ 4 แบบเรียงเป็นตาราง 2 × 2 การ์ดแนวตั้งกะทัดรัด หน้าจะได้ไม่ยาวเกิน */
 @media (max-width: 600px) {
