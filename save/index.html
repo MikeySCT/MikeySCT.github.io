@@ -9,9 +9,10 @@
 <!-- ?v=1 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 1 → 2) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- ฟอนต์เดียวทั้งหน้า: Anuphan (ไทยไม่มีหัว เส้นนุ่ม มีทั้งไทยและอังกฤษ) น้ำหนัก 300 สำหรับหัวข้อใหญ่ -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@300;400;500&display=swap">
-<link rel="stylesheet" href="style.css?v=2">
+<!-- ฟอนต์เดียวทั้งหน้า: Noto Sans Thai Looped (ไทยมีหัว อ่านง่าย ดูอบอุ่น มีทั้งไทยและอังกฤษ)
+     โหลด 4 น้ำหนัก 400 / 500 / 600 / 700 ใช้ตามระดับใน style.css (ดู --w-... ด้านบนไฟล์) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai+Looped:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css?v=3">
 <!-- มี JS = ซ่อนเนื้อหาไว้รอแอนิเมชันตอนเลื่อนถึง (ถ้า JS ไม่ทำงาน เนื้อหาจะแสดงตามปกติ) -->
 <script>document.documentElement.classList.add("js");</script>
 </head>
@@ -101,7 +102,7 @@
           <div class="app-top"><span>9:41</span><span class="app-dots"><i></i><i></i><i></i></span></div>
           <p class="app-label">เงินออมทั้งหมด</p>
           <p class="app-balance">฿<span data-count="48250">48,250</span><small>.00</small></p>
-          <p class="app-change">+฿1,240 เทียบเดือนที่แล้ว</p>
+          <p class="app-change">+฿1,240 <span class="nowrap">เทียบเดือนที่แล้ว</span></p>
           <!-- กราฟเส้นเงินออม 6 เดือน (จุดสุดท้าย = เดือนนี้ ใช้สีมินต์) -->
           <svg class="app-chart" viewBox="0 0 240 72" aria-hidden="true">
             <path class="grid" d="M0 18h240M0 36h240M0 54h240"/>
@@ -136,8 +137,8 @@
   <section class="section light" id="features" aria-labelledby="featTitle">
     <div class="container">
       <header class="section-head center">
-        <h2 id="featTitle" class="h2 reveal">สำหรับคนที่อยากเห็น<br class="br-desk">เงินเก็บโตจริง</h2>
-        <p class="lead reveal" style="--d:1">ตั้งเป้า ปัดเศษ และออมอัตโนมัติในแอปเดียว ไม่มีค่าธรรมเนียมรายเดือน</p>
+        <h2 id="featTitle" class="h2 reveal">สำหรับคนที่อยากเห็น<br class="br-desk"><span class="nowrap">เงินเก็บโตจริง</span></h2>
+        <p class="lead reveal" style="--d:1">ตั้งเป้า ปัดเศษ และออมอัตโนมัติในแอปเดียว <span class="nowrap">ไม่มีค่าธรรมเนียมรายเดือน</span></p>
       </header>
 
       <!-- แท็บฟีเจอร์: ซ้าย = ภาพตัวอย่าง (เปลี่ยนตามแท็บ) / ขวา = รายการหัวข้อแนวตั้ง -->
@@ -184,7 +185,7 @@
         <div class="feature-tabs" role="tablist" aria-label="ฟีเจอร์ของ Rian" aria-orientation="vertical">
           <button class="ftab" role="tab" id="ftab0" aria-selected="true" aria-controls="fdesc0">ตั้งเป้าหมายแยกก้อน</button>
           <div class="fdesc" id="fdesc0" role="tabpanel" aria-labelledby="ftab0">
-            <p>แบ่งเงินเป็นก้อนตามเป้า เห็นชัดว่าแต่ละก้อนไปถึงไหน และต้องออมอีกเท่าไรต่อเดือน</p>
+            <p>แบ่งเงินเป็นก้อนตามเป้า เห็นชัดว่าแต่ละก้อน<span class="nowrap">ไปถึงไหน</span> และต้องออมอีกเท่าไรต่อเดือน</p>
             <a class="btn btn-quiet" href="#calc">ลองคำนวณเป้าหมาย</a>
           </div>
           <button class="ftab" role="tab" id="ftab1" aria-selected="false" aria-controls="fdesc1" tabindex="-1">ปัดเศษทุกการจ่าย</button>
@@ -219,7 +220,7 @@
   <section class="section dark" aria-labelledby="platformTitle">
     <div class="container">
       <header class="section-head center">
-        <h2 id="platformTitle" class="h2 reveal">เห็นเงินทุกก้อนในจอเดียว</h2>
+        <h2 id="platformTitle" class="h2 reveal">เห็นเงินทุกก้อน<span class="nowrap">ในจอเดียว</span></h2>
         <p class="lead reveal" style="--d:1">ใช้ได้ทั้งในแอปและบนเว็บ ข้อมูลตรงกันทุกเครื่อง</p>
       </header>
 
@@ -231,7 +232,7 @@
         </aside>
         <div class="dash-main">
           <div class="dash-row">
-            <div class="dash-stat"><span>เงินออมทั้งหมด</span><b>฿48,250</b><em>+฿1,240 เทียบเดือนที่แล้ว</em></div>
+            <div class="dash-stat"><span>เงินออมทั้งหมด</span><b>฿48,250</b><em>+฿1,240 <span class="nowrap">เทียบเดือนที่แล้ว</span></em></div>
             <div class="dash-stat"><span>ออมเดือนนี้</span><b>฿5,418</b><em>ปัดเศษ ฿418</em></div>
             <div class="dash-stat"><span>เป้าที่ใกล้ถึง</span><b>เงินฉุกเฉิน</b><em>อีก ฿3,000</em></div>
           </div>
@@ -257,7 +258,7 @@
 
       <!-- ตารางเปรียบเทียบ: แท็บ 3 หมวด คอลัมน์ Rian ไฮไลต์มินต์ -->
       <div class="compare" id="compare">
-        <h2 class="h2 center reveal">ออมแบบไหนเหมาะกับคุณ</h2>
+        <h2 class="h2 center reveal">ออมแบบไหน<span class="nowrap">เหมาะกับคุณ</span></h2>
         <div class="seg reveal" style="--d:1" role="tablist" aria-label="หมวดการเปรียบเทียบ">
           <button role="tab" aria-selected="true" data-cmp="features">ฟีเจอร์</button>
           <button role="tab" aria-selected="false" data-cmp="fees" tabindex="-1">ค่าธรรมเนียม</button>
@@ -324,7 +325,7 @@
     <div class="container">
       <header class="section-head center">
         <h2 id="whyTitle" class="h2 reveal">ออมได้สบายใจ</h2>
-        <p class="lead reveal" style="--d:1">ทุกบาทที่เก็บไว้ ตรวจสอบได้ ถอนได้ และไม่มีค่าใช้จ่ายแอบแฝง</p>
+        <p class="lead reveal" style="--d:1">ทุกบาทที่เก็บไว้ ตรวจสอบได้ ถอนได้ และ<span class="nowrap">ไม่มีค่าใช้จ่ายแอบแฝง</span></p>
       </header>
       <div class="why">
         <div class="reveal" style="--d:1"><h3>เข้าแอปด้วยใบหน้าหรือรหัส</h3><p>ทุกการถอนต้องยืนยันตัวตนอีกครั้ง มีคนเห็นรหัสก็ถอนเงินไม่ได้</p></div>
