@@ -75,8 +75,20 @@ function newState() {
     current: null,     // คำถามที่กำลังถาม
     startedAt: 0,      // เวลาที่เริ่มแสดงคำถาม (ใช้คิดว่าตอบเร็วไหม)
     locked: true,      // true = ห้ามกดตอบ (กำลังเล่นแอนิเมชัน/ป้ายเปิดตัว)
+    // ---- สกิล ----
+    skills: SKILLS[selectedClass], // สกิล 3 อันของอาชีพนี้ (ลำดับ = ปุ่ม Q / W / E)
+    cd: [0, 0, 0],     // คูลดาวน์ที่เหลือของแต่ละสกิล (หน่วย = ข้อ)
+    charge: 0,         // แต้มสะสมอันติ (ตอบถูก +1)
+    power: 1,          // ตัวคูณดาเมจของการตอบถูกครั้งถัดไป (จากสกิลแบบ power)
+    block: null,       // สกิลกันการโจมตีครั้งถัดไป (ถ้ามี)
+    buffs: [],         // บัฟที่อยู่ได้หลายข้อ เช่น { name, turns, atkMult, enemyAtk, immune }
+    skillsUsed: 0,     // ใช้สกิลไปกี่ครั้ง (โชว์ในหน้าสรุป)
   };
 }
+
+// รวมค่าจากบัฟที่ยังอยู่ เช่น ตัวคูณดาเมจทั้งหมด
+const buffMult = key => state.buffs.reduce((m, b) => m * (b[key] || 1), 1);
+const isImmune = () => state.buffs.some(b => b.immune);
 
 // XP ที่ต้องใช้เพื่ออัปเลเวลถัดไป (ยิ่งเลเวลสูงยิ่งต้องเยอะ)
 const xpToNext = level => level * 50;
@@ -103,6 +115,25 @@ function renderClasses() {
       <span class="class-stats">HP ${c.hp} · ATK ${c.atk}</span>
       <span class="class-desc">${c.desc}</span>
     </button>`).join("");
+  renderSkillPreview();
+}
+
+// ข้อความสั้น ๆ บอกเงื่อนไขของสกิล: "CD 3 ข้อ" หรือ "ชาร์จ 6 ข้อ"
+const skillCost = s => s.type === "ult" ? `ชาร์จ ${s.charge} ข้อ` : `CD ${s.cd} ข้อ`;
+const SKILL_KEYS = ["Q", "W", "E"];
+
+// ใต้การ์ดอาชีพ: โชว์สกิล 3 อันของอาชีพที่เลือก (ธรรมดา 2 + อันติ 1)
+function renderSkillPreview() {
+  const c = CLASSES[selectedClass];
+  $("skillPreviewTitle").textContent = `สกิลของ${c.name}`;
+  $("skillPreview").innerHTML = SKILLS[selectedClass].map((s, i) => `
+    <li class="skill-row${s.type === "ult" ? " is-ult" : ""}">
+      <span class="skill-tag px">${s.type === "ult" ? "ULT" : "SKILL"}</span>
+      <div>
+        <span class="skill-row-name">${s.name}<span class="skill-row-cost">${skillCost(s)} · ปุ่ม ${SKILL_KEYS[i]}</span></span>
+        <span class="skill-row-desc">${s.desc}</span>
+      </div>
+    </li>`).join("");
 }
 
 // รายชื่อด่านทางขวา: มอนสเตอร์ทั้ง 5 ตัวของดันเจียนที่เลือก
@@ -166,6 +197,7 @@ function startGame() {
     $("playerSprite").innerHTML = SPRITES.svg(state.cls.sprite, state.cls.name);
     $("playerName").textContent = state.cls.name;
     $("potionIcon").innerHTML = SPRITES.svg("potion");
+    renderSkillButtons();
     showScreen("battle");
     $("startBtn").disabled = false;
     AUDIO.play(state.dungeon.music); // เพลงประจำดันเจียน
@@ -212,6 +244,7 @@ function spawnMonster() {
   $("introTag").textContent = m.boss ? "BOSS" : `STAGE ${state.stage + 1}`;
   $("introName").textContent = m.name;
   $("stageIntro").classList.toggle("is-boss", !!m.boss);
+  $("stageIntro").classList.remove("is-ult");
   animate("stageIntro", "is-showing");
   AUDIO.sfx(m.boss ? "boss" : "stage");
   if (m.boss) {
@@ -285,6 +318,8 @@ function stopTimer() {
    ========================================================= */
 function answer(index) {
   if (!state || state.locked) return;
+  // ข้อที่โดนสกิลตาทิพย์ตัดทิ้งแล้ว กดไม่ได้ (กันกดเลขบนคีย์บอร์ด)
+  if (index !== null && $("choices").children[index].disabled) return;
   state.locked = true;
   stopTimer();
 
@@ -302,6 +337,13 @@ function answer(index) {
 
   if (isCorrect) playerAttack(seconds);
   else enemyAttack(index === null);
+
+  // ตอบไป 1 ข้อ: คูลดาวน์ลด 1 และบัฟแบบหลายข้อเหลือน้อยลง 1
+  state.cd = state.cd.map(n => Math.max(0, n - 1));
+  state.buffs = state.buffs
+    .map(b => ({ ...b, turns: b.turns - 1 }))
+    .filter(b => b.turns > 0);
+  updateHUD();
 }
 
 // ผู้เล่นโจมตี
@@ -309,15 +351,19 @@ function playerAttack(seconds) {
   state.correct++;
   state.combo++;
   state.bestCombo = Math.max(state.bestCombo, state.combo);
+  state.charge = Math.min(state.charge + 1, ultSkill().charge); // สะสมอันติ
 
-  // ดาเมจ = พลังโจมตี + โบนัสคอมโบ (× คริติคอลถ้าตอบเร็ว)
+  // ดาเมจ = (พลังโจมตี + โบนัสคอมโบ) × คริติคอลถ้าตอบเร็ว × สกิล/บัฟที่ทำงานอยู่
   const comboBonus = Math.min(state.combo - 1, SETTINGS.comboMax) * SETTINGS.comboBonus;
   const isCrit = seconds <= (state.cls.quick || SETTINGS.quickTime); // โรกมีช่วงเวลาติดคริยาวกว่า
+  const powered = state.power > 1;
   let dmg = state.atk + comboBonus;
-  if (isCrit) dmg = Math.round(dmg * state.cls.crit);
+  if (isCrit) dmg *= state.cls.crit;
+  dmg = Math.round(dmg * state.power * buffMult("atkMult"));
+  state.power = 1; // สกิลแบบ power ใช้ได้ครั้งเดียว
 
   state.enemy.hp = Math.max(0, state.enemy.hp - dmg);
-  setLog(`${isCrit ? "คริติคอล · " : ""}ตอบถูก โจมตี ${state.enemy.name} ${dmg} หน่วย`);
+  setLog(`${isCrit ? "คริติคอล · " : ""}${powered ? "ฟันเต็มแรง · " : ""}ตอบถูก โจมตี ${state.enemy.name} ${dmg} หน่วย`);
   AUDIO.sfx(isCrit ? "crit" : "correct");
   if (isCrit) shake("soft");
   animate("playerBox", "lunge");
@@ -333,22 +379,48 @@ function playerAttack(seconds) {
 
 // มอนสเตอร์โจมตี (ตอบผิดหรือหมดเวลา)
 function enemyAttack(timeout) {
-  state.combo = 0;
   const why = timeout ? "หมดเวลา" : "ตอบผิด";
 
-  // โรก: มีโอกาสหลบการโจมตีได้ทั้งหมด
-  if (Math.random() < (state.cls.dodge || 0)) {
-    setLog(`${why} · แต่หลบการโจมตีของ ${state.enemy.name} ได้`);
+  // สกิลกันการโจมตี (โล่สะท้อน / ระเบิดควัน): กันได้ทั้งหมด 1 ครั้ง
+  if (state.block) {
+    const b = state.block;
+    state.block = null;
+    if (!b.keepCombo) state.combo = 0;
+    let text = `${why} · ${b.name} กันการโจมตีของ ${state.enemy.name} ไว้ได้`;
     AUDIO.sfx("dodge");
     animate("enemyBox", "lunge");
-    floatText("playerSprite", "MISS", "heal");
+    floatText("playerSprite", "BLOCK", "heal");
+    if (b.reflect) {
+      const back = Math.round(state.enemy.atk * b.reflect);
+      state.enemy.hp = Math.max(0, state.enemy.hp - back);
+      text += ` และสะท้อนกลับ ${back} หน่วย`;
+      setTimeout(() => { animate("enemyBox", "hit"); floatText("enemySprite", "-" + back, ""); }, 250);
+    }
+    if (b.keepCombo && state.combo) text += " (คอมโบยังอยู่)";
+    setLog(text);
+    updateHUD();
+    setTimeout(() => {
+      if (state.enemy.hp <= 0) defeatEnemy();
+      else nextQuestion();
+    }, 1600);
+    return;
+  }
+  state.combo = 0;
+
+  // บัฟไม่โดนดาเมจ (ป้อมปราการ) หรือ โรกหลบได้ตามโอกาส
+  const immune = isImmune();
+  if (immune || Math.random() < (state.cls.dodge || 0)) {
+    setLog(immune ? `${why} · ป้อมปราการกันดาเมจไว้ทั้งหมด` : `${why} · แต่หลบการโจมตีของ ${state.enemy.name} ได้`);
+    AUDIO.sfx("dodge");
+    animate("enemyBox", "lunge");
+    floatText("playerSprite", immune ? "BLOCK" : "MISS", "heal");
     updateHUD();
     setTimeout(nextQuestion, 1600);
     return;
   }
 
-  // ผู้กล้าโล่: ลดดาเมจตามค่า defense (ปัดเป็นจำนวนเต็ม อย่างน้อย 1)
-  const dmg = Math.max(1, Math.round(state.enemy.atk * (1 - (state.cls.defense || 0))));
+  // ผู้กล้าโล่: ลดดาเมจตามค่า defense / เสียงคำราม: มอนสเตอร์ตีเบาลง (ปัดเป็นจำนวนเต็ม อย่างน้อย 1)
+  const dmg = Math.max(1, Math.round(state.enemy.atk * buffMult("enemyAtk") * (1 - (state.cls.defense || 0))));
   state.hp = Math.max(0, state.hp - dmg);
   setLog(`${why} · ${state.enemy.name} โจมตีคุณ ${dmg} หน่วย${state.cls.defense ? " (โล่ช่วยกันไว้)" : ""}`);
   AUDIO.sfx("wrong");
@@ -427,6 +499,138 @@ function usePotion() {
 }
 
 /* =========================================================
+   สกิล: ธรรมดา 2 อัน (มีคูลดาวน์) + อันติ 1 อัน (ต้องสะสมแต้ม)
+   ข้อมูลสกิลอยู่ใน SKILLS ใน questions.js
+   ========================================================= */
+const ultSkill = () => state.skills.find(s => s.type === "ult");
+
+// สกิลนี้กดได้ตอนนี้ไหม
+function skillReady(i) {
+  const s = state.skills[i];
+  if (state.locked) return false;                        // ระหว่างแอนิเมชัน/ยังไม่มีคำถาม
+  if (s.type === "ult" ? state.charge < s.charge : state.cd[i] > 0) return false;
+  // สกิลที่ฟื้นเลือดอย่างเดียว ไม่ต้องให้กดตอนเลือดเต็ม
+  if (s.heal && !s.turns && state.hp >= state.maxHp) return false;
+  // กันการโจมตีซ้อนกันไม่ได้ (ยังมีอันเดิมค้างอยู่)
+  if (s.block && state.block) return false;
+  return true;
+}
+
+function useSkill(i) {
+  if (!state || !state.skills[i] || !skillReady(i)) return;
+  const s = state.skills[i];
+  const isUlt = s.type === "ult";
+  const notes = [];   // ข้อความผลของสกิล เอาไปต่อกันใน log
+  state.skillsUsed++;
+  if (isUlt) state.charge = 0; else state.cd[i] = s.cd;
+
+  AUDIO.sfx(isUlt ? "ult" : "skill");
+  animate("playerBox", isUlt ? "levelup" : "cast");
+  if (isUlt) {
+    shake("hard");
+    buzz(80);
+    // ป้ายใหญ่กลางสนาม ใช้ป้ายเดียวกับป้ายเปิดด่าน
+    $("introTag").textContent = "ULTIMATE";
+    $("introName").textContent = s.name;
+    $("stageIntro").classList.remove("is-boss");
+    $("stageIntro").classList.add("is-ult");
+    animate("stageIntro", "is-showing");
+  }
+
+  // ฟื้นเลือด
+  if (s.heal) {
+    const before = state.hp;
+    state.hp = Math.min(state.maxHp, state.hp + Math.round(state.maxHp * s.heal));
+    if (state.hp > before) {
+      floatText("playerSprite", "+" + (state.hp - before), "heal");
+      notes.push(`ฟื้นเลือด ${state.hp - before}`);
+    }
+  }
+  // ได้ยาเพิ่ม
+  if (s.potion) {
+    state.potions += s.potion;
+    notes.push(`ได้ยา ${s.potion} ขวด`);
+  }
+  // ตัดตัวเลือกผิดทิ้ง
+  if (s.cut) {
+    const wrong = [...$("choices").children].filter((b, k) => !b.disabled && !state.current.choices[k].correct);
+    shuffle(wrong).slice(0, s.cut).forEach(b => { b.disabled = true; b.classList.add("is-cut"); });
+    notes.push(`ตัดตัวเลือกผิดทิ้ง ${s.cut} ข้อ`);
+  }
+  // บัฟตอบถูกครั้งถัดไป / กันการโจมตีครั้งถัดไป / บัฟหลายข้อ
+  if (s.power) { state.power = s.power; notes.push(`ตอบถูกครั้งถัดไป ดาเมจ ×${s.power}`); }
+  if (s.block) { state.block = { name: s.name, reflect: s.reflect, keepCombo: s.keepCombo }; notes.push("พร้อมกันการโจมตีครั้งถัดไป"); }
+  if (s.turns) {
+    state.buffs.push({ name: s.name, turns: s.turns, atkMult: s.atkMult, enemyAtk: s.enemyAtk, immune: s.immune });
+    notes.push(`มีผล ${s.turns} ข้อ`);
+  }
+
+  // โจมตีทันที (ไม่ต้องตอบ) ถ้ามีหลายครั้งจะตีรัวทีละนิด
+  if (s.dmg) {
+    const hits = s.hits || 1;
+    const per = Math.max(1, Math.round(state.atk * s.dmg));
+    const total = Math.min(state.enemy.hp, per * hits);
+    state.enemy.hp = Math.max(0, state.enemy.hp - per * hits);
+    for (let k = 0; k < hits; k++) {
+      setTimeout(() => {
+        animate("enemyBox", "hit");
+        floatText("enemySprite", "-" + per, isUlt ? "crit" : "");
+        if (k > 0) AUDIO.sfx("correct");
+      }, 200 + k * 160);
+    }
+    animate("playerBox", "lunge");
+    notes.push(`โจมตี ${state.enemy.name} ${hits > 1 ? `${hits} ครั้ง รวม ` : ""}${total} หน่วย`);
+
+    // มอนสเตอร์แพ้จากสกิล: ปิดคำถามข้อนี้ทิ้ง ไม่นับว่าตอบ
+    if (state.enemy.hp <= 0) {
+      state.locked = true;
+      stopTimer();
+      [...$("choices").children].forEach(b => { b.disabled = true; });
+      setTimeout(defeatEnemy, 500 + hits * 160);
+    }
+  }
+
+  setLog(`${isUlt ? "อันติ" : "สกิล"} ${s.name} · ${notes.join(" · ")}`);
+  updateHUD();
+}
+
+// สร้างปุ่มสกิล 3 ปุ่มตอนเริ่มเกม (ชื่อ/คำอธิบายเปลี่ยนตามอาชีพ)
+function renderSkillButtons() {
+  $("skills").innerHTML = state.skills.map((s, i) => `
+    <button class="skill-btn${s.type === "ult" ? " is-ult" : ""}" type="button" data-skill="${i}"
+      title="${s.name}: ${s.desc}" aria-label="${s.type === "ult" ? "อันติ" : "สกิล"} ${s.name}: ${s.desc}">
+      <span class="key" aria-hidden="true">${SKILL_KEYS[i]}</span>
+      <span class="skill-name">${s.name}</span>
+      <span class="skill-state px" id="skillState${i}"></span>
+      ${s.type === "ult" ? `<i class="skill-charge" aria-hidden="true"><b id="skillCharge${i}"></b></i>` : ""}
+    </button>`).join("");
+}
+
+// อัปเดตปุ่มสกิล: พร้อม / คูลดาวน์เหลือกี่ข้อ / แต้มอันติ
+function updateSkills() {
+  state.skills.forEach((s, i) => {
+    const btn = $("skills").children[i];
+    const label = $("skillState" + i);
+    btn.disabled = !skillReady(i);
+    if (s.type === "ult") {
+      const full = state.charge >= s.charge;
+      label.textContent = full ? "READY" : `${state.charge}/${s.charge}`;
+      $("skillCharge" + i).style.transform = `scaleX(${state.charge / s.charge})`;
+      btn.classList.toggle("is-full", full);
+    } else {
+      label.textContent = state.cd[i] > 0 ? `CD ${state.cd[i]}` : "READY";
+    }
+  });
+
+  // ป้ายบัฟที่ทำงานอยู่ (โชว์ในแถวบนของกล่องคำถาม)
+  const chips = [];
+  if (state.power > 1) chips.push(`ดาเมจ ×${state.power}`);
+  if (state.block) chips.push(state.block.name);
+  state.buffs.forEach(b => chips.push(`${b.name} ${b.turns} ข้อ`));
+  $("buffs").innerHTML = chips.map(t => `<span class="buff">${t}</span>`).join("");
+}
+
+/* =========================================================
    อัปเดตตัวเลขและหลอดต่าง ๆ บนจอ
    (หลอดใช้ transform: scaleX แทนการเปลี่ยน width จะได้ลื่นบนเครื่องช้า)
    ========================================================= */
@@ -446,6 +650,7 @@ function updateHUD() {
   $("combo").textContent = s.combo >= 2 ? `คอมโบ ×${s.combo}` : "";
   $("potionCount").textContent = s.potions;
   $("potionBtn").disabled = s.potions <= 0 || s.hp >= s.maxHp;
+  updateSkills();
 }
 
 function setLog(text) {
@@ -511,6 +716,7 @@ function endGame(win) {
     ["ปราบมอนสเตอร์", `${kills}/${total}`],
     ["เลเวล", s.level],
     ["คอมโบสูงสุด", s.bestCombo],
+    ["ใช้สกิล", `${s.skillsUsed} ครั้ง`],
   ].map(([k, v, cls = ""]) => `<div class="${cls}"><dt>${k}</dt><dd>${v}</dd></div>`).join("");
 
   renderBest();
@@ -536,7 +742,10 @@ $("soundBtn").addEventListener("click", () => {
   AUDIO.setMuted(!AUDIO.isMuted());
   renderSoundBtn();
   // เปิดเสียงกลับมาระหว่างเล่น = เล่นเพลงต่อ
-  if (!AUDIO.isMuted() && state && !$("screen-battle").hidden) AUDIO.play(state.dungeon.music);
+  // (ถ้ากำลังสู้บอสในดันเจียนที่มีเพลงบอส ให้เล่นเพลงบอสต่อ)
+  if (!AUDIO.isMuted() && state && !$("screen-battle").hidden) {
+    AUDIO.play(state.enemy && state.enemy.boss && state.dungeon.bossMusic || state.dungeon.music);
+  }
 });
 
 /* =========================================================
@@ -550,18 +759,26 @@ $("againBtn").addEventListener("click", () => {
 });
 $("potionBtn").addEventListener("click", usePotion);
 
+// คลิกปุ่มสกิล
+$("skills").addEventListener("click", e => {
+  const btn = e.target.closest(".skill-btn");
+  if (btn) useSkill(Number(btn.dataset.skill));
+});
+
 // คลิกตัวเลือกคำตอบ
 $("choices").addEventListener("click", e => {
   const btn = e.target.closest(".choice");
   if (btn) answer(Number(btn.dataset.index));
 });
 
-// กดเลข 1-4 เพื่อตอบ, กด P เพื่อใช้ยา (เฉพาะตอนอยู่หน้าต่อสู้)
+// กดเลข 1-4 เพื่อตอบ, Q / W / E ใช้สกิล, P ใช้ยา (เฉพาะตอนอยู่หน้าต่อสู้)
 document.addEventListener("keydown", e => {
   if ($("screen-battle").hidden || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
   const n = Number(e.key);
+  const key = e.key.toUpperCase();
   if (n >= 1 && n <= 4) answer(n - 1);
-  if (e.key.toLowerCase() === "p") usePotion();
+  if (SKILL_KEYS.includes(key)) useSkill(SKILL_KEYS.indexOf(key));
+  if (key === "P") usePotion();
 });
 
 // เริ่มต้น
