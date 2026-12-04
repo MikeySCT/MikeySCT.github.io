@@ -236,7 +236,10 @@ const AUDIO = (() => {
     potion:  t => tone(420, t, 0.24, { wave: "triangle", vol: 0.6, slide: 1300 }),
     dodge:   t => { hiss(t, 0.14, { vol: 0.35, type: "bandpass", cut: 3000 }); tone(900, t, 0.12, { vol: 0.2, slide: 1800 }); },
     gate:    t => { tone(70, t, 0.35, { wave: "triangle", vol: 0.9, slide: 40 }); hiss(t, 0.25, { vol: 0.3, type: "lowpass", cut: 600 }); },
-    levelup: t => ["C5", "E5", "G5", "C6", "E6", "G6"].forEach((n, i) => tone(freq(n), t + i * 0.06, 0.1)),
+    // ใช้สกิลธรรมดา: เสียงวูบขึ้นสั้น ๆ / ใช้อันติ: คอร์ดไต่ขึ้นยาวพร้อมเสียงลม
+    skill:   t => { tone(freq("A5"), t, 0.05, { vol: 0.3 }); tone(freq("E6"), t + 0.05, 0.1, { vol: 0.3, slide: 2000 }); },
+    ult:     t => { hiss(t, 0.4, { vol: 0.3, type: "bandpass", cut: 2400 }); ["C5", "G5", "C6", "G6", "C7"].forEach((n, i) => tone(freq(n), t + i * 0.07, 0.14, { wave: "square", vol: 0.3 })); },
+    levelup: t =>["C5", "E5", "G5", "C6", "E6", "G6"].forEach((n, i) => tone(freq(n), t + i * 0.06, 0.1)),
     stage:   t => { tone(freq("A5"), t, 0.08); tone(freq("E6"), t + 0.1, 0.14); },
     boss:    t => ["E3", "D#3", "E3", "B2"].forEach((n, i) => tone(freq(n), t + i * 0.16, 0.18, { wave: "square", vol: 0.35 })),
     defeat:  t => ["G5", "D5", "G4"].forEach((n, i) => tone(freq(n), t + i * 0.07, 0.09)),
