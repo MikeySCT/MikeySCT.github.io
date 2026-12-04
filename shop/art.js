@@ -37,6 +37,24 @@ const ART = (() => {
   // ปรับความสว่าง: ค่าบวก = ผสมขาว (สว่างขึ้น), ค่าลบ = ผสมดำ (เข้มขึ้น)
   const tone = (c, amount) => mix(c, amount < 0 ? "#000000" : "#ffffff", Math.abs(amount));
 
+  /* ---------- วันที่และเวลาบนหน้าจอเครื่อง = เวลาจริงของคนที่เปิดดู ----------
+     ตัวหนังสือที่มี data-clock="..." จะถูกอัปเดตเองทุกต้นนาที (ดู startClock ท้ายไฟล์)
+     time       → 14:05
+     date-long  → พฤหัสบดี 3 ธันวาคม   (มือถือ แท็บเล็ต)
+     date-short → พฤ 3 ธ.ค.            (นาฬิกา จอเล็ก) */
+  const DAY_LONG = ["อาทิตย์", "จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์", "เสาร์"];
+  const DAY_SHORT = ["อา", "จ", "อ", "พ", "พฤ", "ศ", "ส"];
+  const MONTH_LONG = ["มกราคม", "กุมภาพันธ์", "มีนาคม", "เมษายน", "พฤษภาคม", "มิถุนายน",
+    "กรกฎาคม", "สิงหาคม", "กันยายน", "ตุลาคม", "พฤศจิกายน", "ธันวาคม"];
+  const MONTH_SHORT = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.",
+    "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+  const two = n => String(n).padStart(2, "0");      // 9 → "09"
+  function clockText(kind, d = new Date()) {
+    if (kind === "time") return `${two(d.getHours())}:${two(d.getMinutes())}`;
+    if (kind === "date-short") return `${DAY_SHORT[d.getDay()]} ${d.getDate()} ${MONTH_SHORT[d.getMonth()]}`;
+    return `${DAY_LONG[d.getDay()]} ${d.getDate()} ${MONTH_LONG[d.getMonth()]}`;
+  }
+
   /* ---------- gradient ที่ทุกภาพใช้ร่วมกัน ---------- */
   function baseDefs(id, c) {
     const metal = mix(c, "#9ea2a9", 0.35); // สีกรอบโลหะ: สีเครื่องผสมเทาเงินนิดหน่อย
@@ -147,8 +165,8 @@ const ART = (() => {
       <rect x="${fx + 3}" y="${fy + 3}" width="${W - 6}" height="${H - 6}" rx="${R - 3}" fill="#0b0b0c"/>
       <g clip-path="url(#${id}-scr)">
         ${wallpaper(id, sx, sy, sw, sh)}
-        <text x="${sx + sw / 2}" y="${sy + 50}" text-anchor="middle" font-family="${FONT_TH}" font-size="10" fill="#fff" fill-opacity=".8">พฤหัสบดี 3 ธันวาคม</text>
-        <text x="${sx + sw / 2}" y="${sy + 92}" text-anchor="middle" font-family="${FONT_NUM}" font-size="40" font-weight="500" fill="#fff">09:41</text>
+        <text x="${sx + sw / 2}" y="${sy + 50}" text-anchor="middle" font-family="${FONT_TH}" font-size="10" fill="#fff" fill-opacity=".8" data-clock="date-long">${clockText("date-long")}</text>
+        <text x="${sx + sw / 2}" y="${sy + 92}" text-anchor="middle" font-family="${FONT_NUM}" font-size="40" font-weight="500" fill="#fff" data-clock="time">${clockText("time")}</text>
         <circle cx="${sx + 24}" cy="${sy + sh - 28}" r="12" fill="#fff" fill-opacity=".16"/>
         <circle cx="${sx + sw - 24}" cy="${sy + sh - 28}" r="12" fill="#fff" fill-opacity=".16"/>
         <rect x="${sx + sw / 2 - 26}" y="${sy + sh - 10}" width="52" height="3.5" rx="1.75" fill="#fff" fill-opacity=".7"/>
@@ -186,8 +204,8 @@ const ART = (() => {
       <rect x="${fx + 3}" y="${fy + 3}" width="${fw - 6}" height="${fh - 6}" rx="${fr - 3}" fill="#0b0b0c"/>
       <g clip-path="url(#${id}-scr)">
         ${wallpaper(id, sx, sy, sw, sh)}
-        <text x="${sx + 16}" y="${sy + 30}" font-family="${FONT_NUM}" font-size="20" font-weight="500" fill="#fff">09:41</text>
-        <text x="${sx + 16}" y="${sy + 45}" font-family="${FONT_TH}" font-size="8.5" fill="#fff" fill-opacity=".75">พฤหัสบดี 3 ธันวาคม</text>
+        <text x="${sx + 16}" y="${sy + 30}" font-family="${FONT_NUM}" font-size="20" font-weight="500" fill="#fff" data-clock="time">${clockText("time")}</text>
+        <text x="${sx + 16}" y="${sy + 45}" font-family="${FONT_TH}" font-size="8.5" fill="#fff" fill-opacity=".75" data-clock="date-long">${clockText("date-long")}</text>
         <rect x="${sx + 16}" y="${sy + 58}" width="${w1}" height="50" rx="8" fill="#fff" fill-opacity=".14"/>
         <rect x="${sx + 26}" y="${sy + 70}" width="${w1 * 0.5}" height="4" rx="2" fill="#fff" fill-opacity=".75"/>
         <rect x="${sx + 26}" y="${sy + 82}" width="${w1 * 0.7}" height="3" rx="1.5" fill="#fff" fill-opacity=".4"/>
@@ -240,8 +258,8 @@ const ART = (() => {
       <g clip-path="url(#${id}-scr)">
         <circle cx="200" cy="200" r="${r}" fill="none" stroke="#1d1f23" stroke-width="5"/>
         <circle cx="200" cy="200" r="${r}" fill="none" stroke="#4cc38a" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(len * 0.72).toFixed(1)} ${len.toFixed(1)}" transform="rotate(-90 200 200)"/>
-        <text x="200" y="177" text-anchor="middle" font-family="${FONT_TH}" font-size="10.5" fill="#a1a1a6">พฤ 3 ธ.ค.</text>
-        <text x="200" y="213" text-anchor="middle" font-family="${FONT_NUM}" font-size="34" font-weight="500" fill="#fff">10:08</text>
+        <text x="200" y="177" text-anchor="middle" font-family="${FONT_TH}" font-size="10.5" fill="#a1a1a6" data-clock="date-short">${clockText("date-short")}</text>
+        <text x="200" y="213" text-anchor="middle" font-family="${FONT_NUM}" font-size="34" font-weight="500" fill="#fff" data-clock="time">${clockText("time")}</text>
         <text x="200" y="233" text-anchor="middle" font-family="${FONT_TH}" font-size="10" fill="#4cc38a">8,412 ก้าว</text>
         ${glare(137, 137, 126, 126)}
       </g>`;
@@ -401,6 +419,26 @@ const ART = (() => {
     const draw = DRAW[kind] || DRAW.phone;
     const a11y = label ? `role="img" aria-label="${label}"` : `aria-hidden="true"`;
     return `<svg class="art" viewBox="0 0 400 400" ${a11y} focusable="false">${baseDefs(id, color)}${draw(id, color, options)}</svg>`;
+  }
+
+  /* ---------- ให้นาฬิกาบนภาพเดินตามเวลาจริง ----------
+     ตั้งเวลาให้ทำงานตรงต้นนาทีพอดี แล้วไล่แก้ตัวหนังสือ data-clock ทุกตัวในหน้า
+     (รวมภาพที่วาดเพิ่มทีหลังด้วย) ไม่ต้องวาดภาพใหม่ทั้งภาพ */
+  function updateClocks() {
+    document.querySelectorAll("[data-clock]").forEach(el => {
+      const text = clockText(el.getAttribute("data-clock"));
+      if (el.textContent !== text) el.textContent = text;
+    });
+  }
+  function startClock() {
+    const now = new Date();
+    const wait = 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 50; // ms ที่เหลือถึงนาทีถัดไป
+    setTimeout(() => { updateClocks(); startClock(); }, wait);
+  }
+  if (typeof document !== "undefined") {
+    startClock();
+    // แท็บที่ถูกพับไว้ เบราว์เซอร์จะชะลอตัวจับเวลา พอกลับมาดูให้อัปเดตทันที
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) updateClocks(); });
   }
 
   return { render, mix, tone };
