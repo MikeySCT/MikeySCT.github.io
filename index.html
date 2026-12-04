@@ -3,70 +3,173 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>อวิรนันท์ ไกรสิทธิ์ · รับทำเว็บร้านค้าออนไลน์</title>
-<meta name="description" content="รับทำเว็บร้านค้าออนไลน์ หน้าโปรโมตสินค้า และเว็บไซต์ทั่วไป มีงานตัวอย่างให้กดลองใช้งานจริงทุกชิ้น">
-<meta name="theme-color" content="#0b0d14">
-<!-- ?v=6 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 6 → 7) ทุกที่ในไฟล์นี้
+<title>Awiranun · รับทำเว็บร้านค้าออนไลน์ และเว็บไซต์ทั่วไป</title>
+<meta name="description" content="อวิรนันท์ ไกรสิทธิ์ รับทำเว็บร้านค้าออนไลน์ หน้าโปรโมตสินค้า และเว็บไซต์ทั่วไป มีงานตัวอย่างให้กดลองใช้งานจริงทุกชิ้น">
+<meta name="theme-color" content="#ffffff">
+<!-- ?v=9 ท้ายลิงก์ JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 9 → 10)
      เบราว์เซอร์ของผู้เข้าชมจะได้โหลดไฟล์ใหม่ทันที ไม่ใช้ของเก่าที่จำไว้ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- ฟอนต์ของหน้า: IBM Plex Sans Thai (ข้อความ) + Chakra Petch (หัวข้อ/ชื่อ)
-     Outfit + Noto Sans Thai ใช้เฉพาะในภาพตัวอย่างร้านค้าและแอปออมเงิน (ให้เหมือนหน้าจริง) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500&family=IBM+Plex+Sans+Thai:wght@400;500&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap">
-<!-- ธีมมืดที่ใช้ร่วมกับเกม -->
-<link rel="stylesheet" href="assets/theme.css?v=6">
+<!-- ฟอนต์ของหน้า:
+     Dancing Script    = โลโก้ "Awiranun" แบบลายมือ (อยากเปลี่ยน ดูที่ --font-script ด้านล่าง)
+     IBM Plex Sans Thai = ตัวหนังสือทั้งหน้า
+     Outfit + Noto Sans Thai = ใช้เฉพาะในภาพปกร้านค้าและแอปออมเงิน (ให้เหมือนหน้าจริง) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap">
+<!-- ฟอนต์พิกเซลของเกม โหลดเฉพาะตัวอักษรในคำว่า BUG QUEST (ไฟล์เล็กมาก) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=BUG%20QEST&display=swap">
+<script>document.documentElement.classList.add("js");</script>
 <style>
 /* =========================================================
-   หน้ารวมผลงาน
-   แนวคิด: "ตู้โชว์หน้าร้าน" — ผลงานแต่ละชิ้นวางเป็นแถวใหญ่ ภาพตัวอย่างจริงเป็นพระเอก
-   ส่วนอื่น (แถบบน ปุ่ม ตัวหนังสือ) เงียบ ๆ ใช้สีส้มเน้นแค่จุดเดียว
-   ลายเซ็นของหน้า: จุดเขียว "รับงานอยู่" ที่แถบบน
+   หน้ารวมผลงาน (โทนสว่าง)
+   แนวคิด: เว็บสตูดิโอรับงาน — พื้นขาว ตัวหนังสือดำ หัวข้อตัวใหญ่หนา
+   ทุกส่วนเปิดด้วยเส้นบาง + ป้ายเล็กมีจุดนำหน้าที่มุมซ้าย เนื้อหาอยู่คอลัมน์ขวา
+   สีม่วงครามเป็นสีเน้นสีเดียว (ปุ่ม เลขลำดับ จุดหน้าป้าย และพื้นท้ายหน้า)
+   ลายเซ็นของหน้า: โลโก้ลายมือ "Awiranun" กับจุดเขียว "ว่างรับงาน"
    ระยะห่างทุกค่าเป็นเลขหาร 4 ลงตัว (4, 8, 12, 16, 24, 32, 48, 64 …)
    ========================================================= */
-
-/* ---------- แถบบน ---------- */
-.topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  min-height: 64px; border-bottom: 1px solid var(--line);
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --surface: #f4f4f6;                 /* พื้นรอง เทาอ่อน */
+  --line: rgba(20, 20, 30, .1);       /* เส้นคั่นบาง */
+  --line-strong: rgba(20, 20, 30, .2);
+  --text: #111116;                    /* ตัวหนังสือหลัก */
+  --text-2: #4f5059;                  /* ตัวหนังสือรอง */
+  --text-3: #6b6c75;                  /* ตัวหนังสือจาง (ยังอ่านชัดบนพื้นขาว) */
+  --accent: #5235dd;                  /* สีเน้นสีเดียวของหน้า */
+  --accent-deep: #4028c2;             /* ตอนชี้ปุ่มสีทึบ */
+  --good: #1a9a55;                    /* จุดเขียว "ว่างรับงาน" */
+  --font-ui: "IBM Plex Sans Thai", system-ui, sans-serif;
+  /* ฟอนต์โลโก้ลายมือ: เปลี่ยนเป็น "Pacifico" หรือ "Yellowtail" ได้
+     (แก้ชื่อตรงนี้ แล้วแก้ family=Dancing+Script ในลิงก์ฟอนต์ด้านบนให้ตรงกัน) */
+  --font-script: "Dancing Script", cursive;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --container: 1200px;
+  --gutter: 32px;
 }
-.brand { margin: 0; font: 500 18px/1 var(--font-display); color: var(--text); text-decoration: none; }
-/* สถานะรับงาน: จุดเขียว = ยังว่างรับงาน (เปลี่ยนข้อความได้ที่ตัว HTML) */
-.status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 14px; color: var(--text-2); }
+
+/* ---------- พื้นฐาน ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 400 17px/1.7 var(--font-ui);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.wrap { width: 100%; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.nowrap { white-space: nowrap; }
+.sprite-sheet { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon {
+  width: 18px; height: 18px; flex: none;
+  fill: none; stroke: currentColor; stroke-width: 1.5;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+/* ลิงก์ข้ามไปเนื้อหา (เห็นเมื่อกด Tab ครั้งแรก) */
+.skip {
+  position: absolute; left: 16px; top: -64px; z-index: 10;
+  padding: 12px 16px; border-radius: 8px; background: var(--text); color: #fff; text-decoration: none;
+}
+.skip:focus { top: 16px; }
+
+/* ---------- ปุ่มทรงแคปซูล ---------- */
+.pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px;
+  border: 1.5px solid var(--accent); border-radius: 999px;
+  color: var(--accent); font: 500 16px/1 var(--font-ui); text-decoration: none; white-space: nowrap;
+  transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
+}
+.pill:hover { background: var(--accent); color: #fff; }
+.pill-solid { background: var(--accent); color: #fff; }
+.pill-solid:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.pill-sm { min-height: 44px; padding: 0 20px; font-size: 15px; }
+.pill .icon { transition: transform .2s var(--ease); }
+.pill:hover .icon { transform: translateX(3px); }
+
+/* ---------- แถบบน: โลโก้ซ้าย เมนูกลาง สถานะ + ปุ่มขวา ---------- */
+.nav {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px;
+  min-height: 88px;
+}
+.logo {
+  justify-self: start; padding: 4px 0;
+  font: 700 32px/1 var(--font-script); color: var(--text); text-decoration: none;
+}
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 999px;
+  font-size: 16px; color: var(--text-2); text-decoration: none;
+  transition: background-color .2s var(--ease), color .2s var(--ease);
+}
+.nav-links a:hover { background: var(--surface); color: var(--text); }
+.nav-end { justify-self: end; display: flex; align-items: center; gap: 20px; }
+
+/* สถานะรับงาน: จุดเขียว = ว่างรับงาน / จุดเทา = งานเต็ม (ตั้งค่าที่ CONTACT.available ด้านล่าง) */
+.status {
+  display: inline-flex; align-items: center; gap: 8px; margin: 0;
+  font-size: 15px; color: var(--text-2); white-space: nowrap;
+}
 .status::before {
   content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--good);
+  background: var(--good); box-shadow: 0 0 0 4px rgba(26, 154, 85, .14);
 }
+.status.is-busy::before { background: #9b9ca4; box-shadow: 0 0 0 4px rgba(20, 20, 30, .06); }
 
-/* ---------- ส่วนบนสุด: บอกว่าใครทำ รับทำอะไร ---------- */
-.intro { padding-block: 80px 64px; max-width: 720px; }
-.intro h1 { margin: 0 0 16px; font: 500 clamp(32px, 5vw, 48px)/1.25 var(--font-display); text-wrap: balance; }
-.intro p { margin: 0; max-width: 34em; font-size: 17px; color: var(--text-2); }
-.nowrap { white-space: nowrap; }
-.intro-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
-
-/* ---------- ผลงาน: แถวละ 1 ชิ้น ภาพกว้าง ~60% สลับซ้าย-ขวา ---------- */
-.work-head {
-  display: flex; align-items: baseline; justify-content: space-between; gap: 16px;
-  padding-bottom: 16px; border-bottom: 1px solid var(--line);
+/* ---------- โครงแบ่ง 2 คอลัมน์ที่ใช้ทั้งหน้า: ป้ายซ้าย (4 ส่วน) เนื้อหาขวา (8 ส่วน) ---------- */
+.split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; gap: 32px; }
+.head { padding-top: 24px; border-top: 1px solid var(--line); }
+.label {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  font-size: 15px; font-weight: 500; line-height: 1.7; color: var(--text);
 }
-.work-head h2 { margin: 0; font-size: 15px; font-weight: 500; color: var(--text-2); }
-.work-head span { font-size: 14px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.label::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex: none; }
+h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.lead { margin: 16px 0 0; max-width: 36em; font-size: 18px; color: var(--text-2); }
 
-.project {
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 48px;
-  padding-block: 48px;
-  border-bottom: 1px solid var(--line);
-}
-.project.is-flipped { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-.project.is-flipped .cover-link { order: 2; }
+.section { padding-block: 0 120px; scroll-margin-top: 24px; }
+
+/* ---------- ส่วนบนสุด ---------- */
+.hero { padding-block: 64px 96px; }
+.hero h1 { margin: 0 0 64px; font-size: clamp(36px, 7.2vw, 88px); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+.hero-body p { margin: 0; max-width: 34em; font-size: 19px; color: var(--text-2); }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+
+/* ---------- ผลงาน: ชิ้นแรกเต็มกว้าง สองชิ้นถัดไปเรียงคู่ ---------- */
+.projects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 72px 32px; margin-top: 56px; }
+.project.is-wide { grid-column: 1 / -1; }
 
 /* ปก = ภาพตัวอย่างจริงของงาน กดได้เหมือนปุ่ม */
-.cover-link { display: block; border-radius: 16px; overflow: hidden; border: 1px solid var(--line); transition: border-color .15s var(--ease); }
-.cover-link:hover { border-color: var(--line-strong); }
-.cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; }
+.cover-link { display: block; border-radius: 16px; overflow: hidden; }
+.cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; transition: transform .6s var(--ease); }
+.cover-link:hover .cover { transform: scale(1.015); }
+.project.is-wide .cover { aspect-ratio: 21 / 9; }
 
-/* ปกร้านค้า = แบนเนอร์จิ๋วของร้าน LAMUN (พื้นเทาอ่อนแบบโชว์รูม หรี่ลงนิดให้อยู่กับหน้ามืดได้) */
-.cover-shop { background: #e4e5e8; color: #171717; }
+.project-info { margin-top: 24px; }
+.project-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.project-num { font-size: 15px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.project h3 { margin: 0; font-size: 28px; font-weight: 600; line-height: 1.3; }
+.project-kind { margin: 0 0 0 auto; font-size: 15px; color: var(--text-3); }
+.project-desc { margin: 12px 0 0; color: var(--text-2); }
+/* สิ่งที่กดลองได้ในงานนั้น: รายการสั้น ๆ คั่นด้วยเส้นบาง */
+.try-list { margin: 16px 0 0; padding: 0; list-style: none; font-size: 16px; }
+.try-list li { padding-block: 8px; border-top: 1px solid var(--line); }
+.try-list li:last-child { border-bottom: 1px solid var(--line); }
+.project .pill { margin-top: 24px; }
+
+/* ชิ้นเต็มกว้าง: ชื่ออยู่ซ้าย รายละเอียดอยู่ขวา ตรงแนวเดียวกับหัวข้อส่วน */
+.is-wide .project-info { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; }
+.is-wide .project-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+.is-wide .project-kind { margin: 0; }
+.is-wide .project-desc { margin: 0; }
+.is-wide .try-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; }
+.is-wide .try-list li:last-child { border-bottom: 0; }
+.is-wide .try-list li { border-bottom: 0; padding-bottom: 0; }
+
+/* ปกร้านค้า = แบนเนอร์จิ๋วของร้าน LAMUN (พื้นเทาอ่อนแบบโชว์รูม) */
+.cover-shop { background: #ececef; color: #171717; }
 .cover-shop .mini-logo {
   position: absolute; top: 24px; left: 24px;
   font: 600 14px/1 "Outfit", sans-serif; letter-spacing: .18em; /* โลโก้ร้านจริงเป็นแบบนี้ */
@@ -75,21 +178,25 @@
 .cover-shop .mini-name { display: block; font: 500 clamp(20px, 2.6vw, 32px)/1.2 "Outfit", sans-serif; letter-spacing: -0.02em; }
 .cover-shop .mini-price { display: block; margin-top: 4px; font: 400 14px/1.4 "Noto Sans Thai", sans-serif; color: #525252; }
 .cover-shop .art { position: absolute; right: 2%; bottom: -6%; width: 58%; height: auto; }
+.is-wide .cover-shop .mini-logo { top: 32px; left: 32px; }
+.is-wide .cover-shop .mini-text { left: 32px; bottom: 32px; }
+.is-wide .cover-shop .mini-name { font-size: clamp(24px, 3.6vw, 44px); }
+.is-wide .cover-shop .art { right: 10%; bottom: -10%; width: 44%; }
 
-/* ปกเกม = ฉากต่อสู้พิกเซลจิ๋ว */
+/* ปกเกม = ฉากต่อสู้พิกเซลจิ๋ว (สีเดียวกับในเกม) */
 .cover-quiz { background: #0e1119; }
 .cover-quiz::after {
   content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%;
-  background: var(--raised); border-top: 2px solid #262b39;
+  background: #1a1e28; border-top: 2px solid #262b39;
 }
 .scene { position: absolute; inset: 0; z-index: 1; display: flex; align-items: flex-end; justify-content: space-around; padding: 0 8% 14%; }
 .scene .fighter { display: grid; justify-items: center; gap: 12px; }
-.scene .sprite { width: clamp(72px, 10vw, 112px); height: auto; display: block; }
-.scene .boss .sprite { width: clamp(88px, 12.5vw, 136px); }
+.scene .sprite { width: clamp(72px, 9vw, 104px); height: auto; display: block; }
+.scene .boss .sprite { width: clamp(88px, 11vw, 128px); }
 .mini-bar { width: 88px; height: 8px; background: #05060a; box-shadow: 0 0 0 2px #05060a; }
-.mini-bar i { display: block; height: 100%; background: var(--good); transform-origin: left center; }
-.boss .mini-bar i { background: var(--bad); transform: scaleX(.35); }
-.scene-title { position: absolute; top: 24px; left: 24px; z-index: 1; margin: 0; font: 12px/1 var(--font-pixel); color: var(--text); }
+.mini-bar i { display: block; height: 100%; background: #4cc38a; transform-origin: left center; }
+.boss .mini-bar i { background: #e5484d; transform: scaleX(.35); }
+.scene-title { position: absolute; top: 24px; left: 24px; z-index: 1; margin: 0; font: 12px/1 "Press Start 2P", ui-monospace, monospace; color: #eef0f5; }
 
 /* ปกแอปออมเงิน = ภาพหลักของหน้า Rian (พื้นเขียวดำ หัวข้อตัวบาง สีมินต์จุดเดียว) */
 .cover-save { background: #111714; color: #eef1ec; font-family: "Noto Sans Thai", sans-serif; }
@@ -99,7 +206,7 @@
 }
 .cover-save .save-logo svg { width: 20px; height: 20px; fill: none; stroke: #c4f1a9; stroke-width: 1.6; stroke-linecap: round; }
 .cover-save .save-text { position: absolute; left: 24px; bottom: 24px; z-index: 1; max-width: 52%; }
-.cover-save .save-title { display: block; font-size: clamp(22px, 3vw, 36px); font-weight: 300; line-height: 1.2; }
+.cover-save .save-title { display: block; font-size: clamp(20px, 2.4vw, 30px); font-weight: 300; line-height: 1.2; }
 .cover-save .save-btn {
   display: inline-block; margin-top: 16px; padding: 8px 12px; border-radius: 4px;
   background: #c4f1a9; color: #0f1d12; font-size: 13px; font-weight: 500; line-height: 1.2;
@@ -108,51 +215,121 @@
 .cover-save .rings { position: absolute; right: -4%; top: 50%; width: 58%; transform: translateY(-50%); }
 .cover-save .rings svg { display: block; width: 100%; height: auto; }
 
-/* ข้อความข้างภาพ */
-.project-text { display: grid; gap: 12px; justify-items: start; }
-.project-kind { margin: 0; font-size: 14px; color: var(--text-3); }
-.project h3 { margin: 0; font: 500 28px/1.3 var(--font-display); }
-.project-text > p { margin: 0; color: var(--text-2); }
-/* สิ่งที่กดลองได้ในงานนั้น: รายการสั้น ๆ คั่นด้วยเส้นบาง */
-.try-list { width: 100%; margin: 4px 0 0; padding: 0; list-style: none; font-size: 15px; }
-.try-list li { padding-block: 8px; border-top: 1px solid var(--line); }
-.try-list li:last-child { border-bottom: 1px solid var(--line); }
-.stack { margin: 0; font-size: 14px; color: var(--text-3); }
-.project .btn { margin-top: 8px; }
-.btn .icon { transition: transform .15s var(--ease); }
-.btn:hover .icon { transform: translateX(2px); }
-
-/* ---------- ติดต่อจ้างงาน ---------- */
-.contact {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px;
-  margin-block: 64px; padding: 32px;
-  border: 1px solid var(--line); border-radius: 16px; background: var(--surface);
-  scroll-margin-top: 24px;
+/* ---------- บริการ: แถวละ 1 อย่าง มีลูกศรท้ายแถว ทั้งแถวกดได้ ---------- */
+.services { margin: 56px 0 0; padding: 0; list-style: none; border-bottom: 1px solid var(--line); }
+.service {
+  display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 32px; align-items: center;
+  padding-block: 32px; border-top: 1px solid var(--line);
+  color: inherit; text-decoration: none;
 }
-.contact h2 { margin: 0 0 4px; font: 500 24px/1.3 var(--font-display); }
-.contact p { margin: 0; color: var(--text-2); }
-.contact-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.service-num { font-size: 15px; font-weight: 500; color: var(--accent); font-variant-numeric: tabular-nums; }
+.service-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 24px; }
+.service-name { display: block; font-size: clamp(22px, 2.6vw, 30px); font-weight: 600; line-height: 1.35; transition: color .2s var(--ease); }
+.service-desc { display: block; margin-top: 4px; color: var(--text-2); }
+.service-arrow {
+  display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%;
+  border: 1px solid var(--line-strong); color: var(--text);
+  transition: background-color .2s var(--ease), border-color .2s var(--ease), color .2s var(--ease);
+}
+.service-arrow .icon { transition: transform .2s var(--ease); }
+.service:hover .service-name { color: var(--accent); }
+.service:hover .service-arrow { background: var(--accent); border-color: var(--accent); color: #fff; }
+.service:hover .service-arrow .icon { transform: rotate(-45deg); }
 
-footer {
-  padding-block: 24px 40px; border-top: 1px solid var(--line);
-  font-size: 14px; color: var(--text-3);
+/* ---------- เกี่ยวกับ: ย่อหน้าใหญ่ + ตัวเลขจริง 3 ตัว ---------- */
+.about-lead { margin: 0; font-size: clamp(22px, 2.6vw, 30px); font-weight: 500; line-height: 1.6; text-wrap: pretty; }
+.about-lead span { color: var(--text-3); }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin: 72px 0 0; }
+/* ใน HTML ป้าย (dt) มาก่อนตัวเลข (dd) ให้โปรแกรมอ่านหน้าจออ่านถูก แต่บนจอสลับให้ตัวเลขอยู่บน */
+.fact { display: flex; flex-direction: column-reverse; gap: 8px; padding-top: 24px; border-top: 1px solid var(--line); }
+.fact dd { margin: 0; font-size: clamp(56px, 7vw, 88px); font-weight: 600; line-height: 1; font-variant-numeric: tabular-nums; }
+.fact dd span { color: var(--accent); }
+.fact dt { font-size: 16px; color: var(--text-2); }
+
+/* ---------- ติดต่อ ---------- */
+.contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
+
+/* ---------- ท้ายหน้า: พื้นสีเน้น ชื่อตัวใหญ่จาง ๆ ล้นขอบล่าง ---------- */
+.footer { background: var(--accent); color: #fff; overflow: hidden; }
+.footer-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 32px; padding-block: 64px 32px; }
+.footer-logo { margin: 0; font: 700 36px/1.2 var(--font-script); }
+.footer-credit { margin: 8px 0 0; font-size: 15px; color: rgba(255, 255, 255, .82); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 0 24px; margin: 0; padding: 0; list-style: none; }
+.footer-links a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  color: rgba(255, 255, 255, .88); text-decoration: none;
+}
+.footer-links a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.footer :focus-visible { outline-color: #fff; }
+.footer-bottom {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px;
+  padding-block: 16px; border-top: 1px solid rgba(255, 255, 255, .2);
+  font-size: 14px; color: rgba(255, 255, 255, .78);
+}
+.footer-bottom a { color: inherit; }
+/* ชื่อตัวใหญ่: margin ล่างติดลบ ให้ตัวอักษรล้นขอบล่างนิด ๆ แบบป้ายร้าน
+   ใช้สีทึบ (ม่วงผสมขาว) ไม่ใช้สีโปร่งใส เพราะตัวลายมือเส้นต่อกัน ถ้าโปร่งใสจะเห็นรอยซ้อนตรงรอยต่อ */
+.footer-mark {
+  margin: -0.12em 0 -0.14em; text-align: center; white-space: nowrap;
+  font: 700 clamp(72px, 24vw, 320px)/1.1 var(--font-script);
+  color: #6a51e2; user-select: none;
 }
 
-/* ---------- เปิดหน้า: ส่วนบนกับผลงานชิ้นแรกค่อย ๆ ลอยขึ้น (ครั้งเดียว) ---------- */
-.intro > *, .work-head, .project:first-of-type { animation: rise .5s var(--ease) both; }
-.intro p { animation-delay: 60ms; }
-.intro-actions { animation-delay: 120ms; }
-.work-head, .project:first-of-type { animation-delay: 180ms; }
-@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+/* ---------- เคลื่อนไหว ---------- */
+/* เปิดหน้า: หัวข้อกับย่อหน้าค่อย ๆ ลอยขึ้น (ครั้งเดียว) */
+.hero h1, .hero-body { animation: rise .7s var(--ease) both; }
+.hero-body { animation-delay: 120ms; }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+/* เลื่อนถึงแล้วค่อยโผล่ (ซ่อนเฉพาะตอนที่สคริปต์ทำงาน ถ้าสคริปต์พัง เนื้อหายังเห็นครบ) */
+html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+html.js .reveal.is-in { opacity: 1; transform: none; }
 
-/* ---------- จอเล็ก: เรียงลงมา ภาพก่อน ข้อความตามหลัง ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html.js .reveal { opacity: 1; transform: none; }
+  .cover-link:hover .cover { transform: none; }
+}
+
+/* ---------- จอกลาง (แท็บเล็ต) และจอเล็ก ---------- */
 @media (max-width: 860px) {
-  .intro { padding-block: 48px 40px; }
-  .intro h1 { font-size: 32px; }
-  .project, .project.is-flipped { grid-template-columns: 1fr; gap: 24px; padding-block: 32px; }
-  .project.is-flipped .cover-link { order: 0; }
+  :root { --gutter: 24px; }
+  .nav { display: flex; justify-content: space-between; min-height: 72px; }
+  .nav-links { display: none; }  /* หน้าเดียวเลื่อนลงอ่านต่อกันได้ จอเล็กเลยไม่ต้องมีเมนู */
+  .logo { font-size: 28px; }
+  .split { grid-template-columns: 1fr; gap: 16px; }
+  .hero { padding-block: 40px 72px; }
+  .hero h1 { margin-bottom: 40px; }
+  .hero-body p { font-size: 17px; }
+  .section { padding-bottom: 88px; }
+  .projects { grid-template-columns: 1fr; gap: 56px; margin-top: 40px; }
+  .project.is-wide .cover { aspect-ratio: 16 / 10; }
+  .is-wide .cover-shop .art { right: 2%; bottom: -6%; width: 58%; }
+  .is-wide .cover-shop .mini-name { font-size: clamp(20px, 3.6vw, 32px); }
+  .is-wide .cover-shop .mini-logo { top: 24px; left: 24px; }
+  .is-wide .cover-shop .mini-text { left: 24px; bottom: 24px; }
+  .is-wide .project-info { display: block; }
+  .is-wide .project-head { flex-direction: row; align-items: baseline; gap: 4px 16px; }
+  .is-wide .project-kind { margin-left: auto; }
+  .is-wide .project-desc { margin-top: 12px; }
+  .is-wide .try-list { display: block; }
+  .is-wide .try-list li:last-child { border-bottom: 1px solid var(--line); }
+  .is-wide .try-list li { padding-bottom: 8px; }
   .project h3 { font-size: 24px; }
-  .contact { padding: 24px; margin-block: 48px; }
+  .services { margin-top: 40px; }
+  .service { grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; padding-block: 24px; }
+  .service-num { line-height: 2.2; }
+  .service-arrow { width: 48px; height: 48px; }
+  .facts { grid-template-columns: 1fr; gap: 0; margin-top: 48px; }
+  .fact { flex-direction: row-reverse; justify-content: flex-end; align-items: baseline; gap: 16px; padding-block: 16px; }
+  .fact dd { font-size: 48px; min-width: 3em; }
+}
+@media (max-width: 560px) {
+  .nav-end .pill { display: none; }  /* จอแคบ: เหลือสถานะ ปุ่มติดต่อยังมีในส่วนบนสุด */
+  .project-kind { width: 100%; margin-left: 0; }
+  .is-wide .project-kind { margin-left: 0; }
+  .service-main { grid-template-columns: 1fr; gap: 16px; }
+  .service-arrow { display: none; }
 }
 </style>
 </head>
@@ -161,35 +338,58 @@ footer {
 <!-- ไอคอนเส้น (ดัดแปลงจาก Lucide, ISC License) -->
 <svg class="sprite-sheet" aria-hidden="true">
   <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
 </svg>
 
-<div class="wrap">
-  <header class="topbar">
-    <!-- ชื่อที่แถบบน: แก้ได้ที่ CONTACT.shortName ในสคริปต์ด้านล่าง -->
-    <a class="brand" href="./" id="brandName">อวิรนันท์</a>
-    <p class="status">รับงานอยู่</p>
-  </header>
+<a class="skip" href="#main">ข้ามไปเนื้อหา</a>
 
-  <main>
-    <!-- ส่วนบนสุด: ใครทำ รับทำอะไร แล้วพาไปดูงาน/ติดต่อ -->
-    <section class="intro" aria-labelledby="introTitle">
-      <!-- nowrap กันเบราว์เซอร์ตัดคำกลาง "ร้านค้า|ออนไลน์" -->
-      <h1 id="introTitle">รับทำเว็บ<span class="nowrap">ร้านค้าออนไลน์</span> และ<span class="nowrap">เว็บไซต์ทั่วไป</span></h1>
-      <p id="introText">ผม อวิรนันท์ ไกรสิทธิ์ นักศึกษา ปวส. อีคอมเมิร์ซ ด้านล่างเป็นงานตัวอย่าง กดเข้าไปลองใช้งานได้จริงทุกชิ้น</p>
-      <div class="intro-actions">
-        <a class="btn btn-primary" href="#work">ดูผลงาน</a>
-        <a class="btn btn-secondary" href="#contact">ติดต่อจ้างงาน</a>
+<!-- ===== แถบบน ===== -->
+<header class="wrap nav" id="top">
+  <!-- ชื่อโลโก้: แก้ได้ที่ CONTACT.shortName ในสคริปต์ด้านล่าง -->
+  <a class="logo" href="./" id="brandName">Awiranun</a>
+  <nav class="nav-links" aria-label="เมนูหลัก">
+    <a href="#work">ผลงาน</a>
+    <a href="#services">บริการ</a>
+    <a href="#about">เกี่ยวกับ</a>
+    <a href="#contact">ติดต่อ</a>
+  </nav>
+  <div class="nav-end">
+    <!-- สถานะรับงาน: แก้ข้อความ/เปิดปิดได้ที่ CONTACT ด้านล่าง -->
+    <p class="status" id="status">ว่างรับงาน</p>
+    <a class="pill pill-sm" href="#contact">ติดต่อจ้างงาน</a>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ===== ส่วนบนสุด: รับทำอะไร ใครทำ แล้วพาไปดูงาน ===== -->
+  <section class="wrap hero" aria-labelledby="heroTitle">
+    <!-- nowrap กันเบราว์เซอร์ตัดคำกลาง "ร้านค้า|ออนไลน์" -->
+    <h1 id="heroTitle">รับทำเว็บ<span class="nowrap">ร้านค้าออนไลน์</span> <span class="nowrap">และเว็บไซต์ทั่วไป</span></h1>
+    <div class="split head hero-body">
+      <p class="label">สวัสดีครับ</p>
+      <div>
+        <p>ผม อวิรนันท์ ไกรสิทธิ์ นักศึกษา ปวส. อีคอมเมิร์ซ รับทำเว็บที่ลูกค้ากดใช้งานได้จริง ด้านล่างเป็นงานตัวอย่าง เปิดลองได้ทุกชิ้น</p>
+        <div class="hero-actions">
+          <a class="pill pill-solid" href="#work">
+            ดูผลงาน
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+          <a class="pill" href="#contact">ติดต่อจ้างงาน</a>
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <section id="work" aria-labelledby="workTitle">
-      <div class="work-head">
-        <h2 id="workTitle">ผลงาน</h2>
-        <span>3 ชิ้น</span>
-      </div>
+  <!-- ===== ผลงาน ===== -->
+  <section class="wrap section" id="work" aria-labelledby="workTitle">
+    <div class="split head">
+      <p class="label">ผลงาน · 3 ชิ้น</p>
+      <h2 id="workTitle">งานตัวอย่างที่<span class="nowrap">เปิดลองใช้ได้จริง</span> <span class="nowrap">ไม่ใช่แค่ภาพสวย</span></h2>
+    </div>
 
-      <!-- ผลงาน 1: ร้านค้าออนไลน์ → ไฟล์อยู่ในโฟลเดอร์ shop/ -->
-      <article class="project">
+    <div class="projects">
+      <!-- ผลงาน 1: ร้านค้าออนไลน์ → ไฟล์อยู่ในโฟลเดอร์ shop/ (ชิ้นนี้แสดงเต็มกว้าง) -->
+      <article class="project is-wide reveal">
         <a class="cover-link" href="shop/" tabindex="-1" aria-hidden="true">
           <div class="cover cover-shop" id="shopCover">
             <span class="mini-logo">LAMUN</span>
@@ -197,28 +397,32 @@ footer {
               <span class="mini-name">Lumen 7 Pro</span>
               <span class="mini-price">฿34,900 · เลือกได้ 3 สี</span>
             </span>
-            <!-- ภาพมือถือวาดด้วย shop/art.js (โค้ดเดียวกับในร้าน) -->
+            <!-- ภาพมือถือวาดด้วย shop/art.js (โค้ดเดียวกับในร้าน) หน้าจอโชว์วันและเวลาจริง -->
           </div>
         </a>
-        <div class="project-text">
-          <p class="project-kind">ร้านค้าออนไลน์</p>
-          <h3>LAMUN</h3>
-          <p>หน้าร้านมือถือและอุปกรณ์ไอทีของแบรนด์สมมติ ลองเลือกซื้อได้ครบตั้งแต่ดูสินค้าจนถึงชำระเงิน</p>
-          <ul class="try-list">
-            <li>เลือกสีแล้วภาพสินค้าเปลี่ยนตาม</li>
-            <li>ค้นหาสินค้าและดูสเปกเต็ม</li>
-            <li>ตะกร้า คูปองส่วนลด และชำระเงินจำลอง</li>
-          </ul>
-          <p class="stack">HTML · CSS · JavaScript · รองรับมือถือ</p>
-          <a class="btn btn-primary" href="shop/">
-            เข้าสู่ร้าน
-            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
-          </a>
+        <div class="project-info">
+          <div class="project-head">
+            <span class="project-num">01</span>
+            <h3>LAMUN</h3>
+            <p class="project-kind">ร้านค้าออนไลน์</p>
+          </div>
+          <div>
+            <p class="project-desc">หน้าร้านมือถือและอุปกรณ์ไอทีของแบรนด์สมมติ ลองเลือกซื้อได้ครบตั้งแต่ดูสินค้าจนถึงชำระเงิน</p>
+            <ul class="try-list">
+              <li>เลือกสีแล้วภาพสินค้าเปลี่ยนตาม</li>
+              <li>ค้นหาสินค้าและดูสเปกเต็ม</li>
+              <li>ตะกร้า คูปองส่วนลด และชำระเงินจำลอง</li>
+            </ul>
+            <a class="pill" href="shop/">
+              เข้าสู่ร้าน
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
         </div>
       </article>
 
-      <!-- ผลงาน 2: เกมตอบคำถาม RPG → ไฟล์อยู่ในโฟลเดอร์ quiz/ (ภาพอยู่ขวา สลับกับชิ้นแรก) -->
-      <article class="project is-flipped">
+      <!-- ผลงาน 2: เกมตอบคำถาม RPG → ไฟล์อยู่ในโฟลเดอร์ quiz/ -->
+      <article class="project reveal">
         <a class="cover-link" href="quiz/" tabindex="-1" aria-hidden="true">
           <div class="cover cover-quiz">
             <p class="scene-title">BUG QUEST</p>
@@ -226,25 +430,27 @@ footer {
             <div class="scene" id="quizScene"></div>
           </div>
         </a>
-        <div class="project-text">
-          <p class="project-kind">เกมบนเว็บ</p>
-          <h3>Bug Quest</h3>
-          <p>เกมตอบคำถามแบบ RPG ตอบถูกเพื่อโจมตีมอนสเตอร์ ตอบผิดโดนตีกลับ</p>
+        <div class="project-info">
+          <div class="project-head">
+            <span class="project-num">02</span>
+            <h3>Bug Quest</h3>
+            <p class="project-kind">เกมบนเว็บ</p>
+          </div>
+          <p class="project-desc">เกมตอบคำถามแบบ RPG ตอบถูกเพื่อโจมตี<span class="nowrap">มอนสเตอร์</span> ตอบผิดโดนตีกลับ</p>
           <ul class="try-list">
             <li>2 ดันเจียน: เว็บ และ ยานยนต์</li>
             <li>4 อาชีพ อาชีพละ 3 สกิล รวมอันติ</li>
             <li>เพลง 8-bit และภาพพิกเซลสร้างด้วยโค้ด</li>
           </ul>
-          <p class="stack">HTML · CSS · JavaScript · รองรับมือถือ</p>
-          <a class="btn btn-primary" href="quiz/">
+          <a class="pill" href="quiz/">
             เริ่มเล่น
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
           </a>
         </div>
       </article>
 
-      <!-- ผลงาน 3: หน้าโปรโมตแอปออมเงิน → ไฟล์อยู่ในโฟลเดอร์ save/ (ภาพอยู่ซ้าย เหมือนชิ้นแรก) -->
-      <article class="project">
+      <!-- ผลงาน 3: หน้าโปรโมตแอปออมเงิน → ไฟล์อยู่ในโฟลเดอร์ save/ -->
+      <article class="project reveal">
         <a class="cover-link" href="save/" tabindex="-1" aria-hidden="true">
           <div class="cover cover-save">
             <span class="save-logo">
@@ -259,74 +465,171 @@ footer {
             <div class="rings" id="saveRings"></div>
           </div>
         </a>
-        <div class="project-text">
-          <p class="project-kind">หน้าโปรโมตสินค้า</p>
-          <h3>Rian</h3>
-          <p>หน้าแนะนำแอปออมเงินของแบรนด์สมมติ ออกแบบโทนมืดสลับสว่าง เน้นสีมินต์จุดเดียว</p>
+        <div class="project-info">
+          <div class="project-head">
+            <span class="project-num">03</span>
+            <h3>Rian</h3>
+            <p class="project-kind">หน้าโปรโมตสินค้า</p>
+          </div>
+          <p class="project-desc">หน้าแนะนำแอปออมเงินของแบรนด์สมมติ ออกแบบโทนมืดสลับสว่าง <span class="nowrap">เน้นสีมินต์จุดเดียว</span></p>
           <ul class="try-list">
             <li>เลื่อนแถบคำนวณ แล้วยอดเงินออมเปลี่ยนทันที</li>
             <li>ตารางเปรียบเทียบ 3 หมวด บนมือถือกลายเป็นการ์ด</li>
             <li>แท็บฟีเจอร์และการ์ดเป้าหมายเลื่อนดูได้</li>
           </ul>
-          <p class="stack">HTML · CSS · JavaScript · รองรับมือถือ</p>
-          <a class="btn btn-primary" href="save/">
+          <a class="pill" href="save/">
             เปิดดูหน้าเว็บ
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
           </a>
         </div>
       </article>
-    </section>
-  </main>
-
-  <!-- ===== ติดต่อจ้างงาน (ข้อมูลแก้ที่ CONTACT ในสคริปต์ด้านล่าง) ===== -->
-  <section class="contact" id="contact" aria-labelledby="contactTitle">
-    <div>
-      <h2 id="contactTitle">สนใจให้ทำเว็บแบบนี้</h2>
-      <p>รับทำเว็บร้านค้าออนไลน์ หน้าโปรโมตสินค้า และเว็บไซต์ทั่วไป</p>
     </div>
-    <ul class="contact-links" id="contactLinks"></ul>
   </section>
 
-  <footer id="footerText">ทำโดย นายอวิรนันท์ ไกรสิทธิ์ · นักศึกษา ปวส. อีคอมเมิร์ซ</footer>
-</div>
+  <!-- ===== บริการ (แต่ละแถวลิงก์ไปงานตัวอย่างของบริการนั้น) ===== -->
+  <section class="wrap section" id="services" aria-labelledby="servicesTitle">
+    <div class="split head">
+      <p class="label">บริการ</p>
+      <h2 id="servicesTitle">รับทำเว็บ 3 แบบ <span class="nowrap">เลือกตามงานของคุณ</span></h2>
+    </div>
+    <ul class="services">
+      <li>
+        <a class="service reveal" href="shop/">
+          <span class="service-num">01</span>
+          <span class="service-main">
+            <span>
+              <span class="service-name">เว็บร้านค้าออนไลน์</span>
+              <span class="service-desc">หน้าสินค้า ค้นหา ตะกร้า คูปอง และหน้าชำระเงิน · ดูตัวอย่างร้าน LAMUN</span>
+            </span>
+            <span class="service-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="service reveal" href="save/">
+          <span class="service-num">02</span>
+          <span class="service-main">
+            <span>
+              <span class="service-name">หน้าโปรโมตสินค้า</span>
+              <span class="service-desc">หน้าเดียวที่เล่าจุดเด่นของสินค้าหรือแอป ให้คนอยากสมัครหรือซื้อ · ดูตัวอย่างหน้า Rian</span>
+            </span>
+            <span class="service-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          </span>
+        </a>
+      </li>
+      <li>
+        <a class="service reveal" href="#contact">
+          <span class="service-num">03</span>
+          <span class="service-main">
+            <span>
+              <span class="service-name">เว็บไซต์ทั่วไป</span>
+              <span class="service-desc">เว็บแนะนำร้าน กิจการ หรือผลงานของคุณ แบบเดียวกับหน้านี้ · ทักมาคุยรายละเอียด</span>
+            </span>
+            <span class="service-arrow"><svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></span>
+          </span>
+        </a>
+      </li>
+    </ul>
+  </section>
 
-<!-- โค้ดวาดภาพจากทั้งสองงาน ใช้ทำปกผลงาน -->
-<script src="shop/art.js?v=6"></script>
+  <!-- ===== เกี่ยวกับ (ตัวเลขทุกตัวเป็นของจริง ถ้ามีผลงานเพิ่มให้แก้เลขตรงนี้) ===== -->
+  <section class="wrap section" id="about" aria-labelledby="aboutTitle">
+    <div class="split head">
+      <h2 class="label" id="aboutTitle">เกี่ยวกับผม</h2>
+      <p class="about-lead">เรียน ปวส. สาขาอีคอมเมิร์ซ และชอบทำเว็บที่ใช้งานได้จริง <span><span class="nowrap">ทุกงาน</span>เขียนเองด้วย HTML CSS และ JavaScript ไม่ใช้เทมเพลตสำเร็จรูป และทำให้ใช้บนมือถือได้ตั้งแต่แรก</span></p>
+    </div>
+    <dl class="facts">
+      <div class="fact reveal"><dt>ผลงานที่เปิดลองได้จริง</dt><dd>3</dd></div>
+      <div class="fact reveal"><dt>ทุกหน้ารองรับมือถือ</dt><dd>100<span>%</span></dd></div>
+      <div class="fact reveal"><dt>เฟรมเวิร์กที่ใช้ เขียนโค้ดเองทั้งหมด</dt><dd>0</dd></div>
+    </dl>
+  </section>
+
+  <!-- ===== ติดต่อจ้างงาน (ข้อมูลแก้ที่ CONTACT ในสคริปต์ด้านล่าง) ===== -->
+  <section class="wrap section" id="contact" aria-labelledby="contactTitle">
+    <div class="split head">
+      <p class="label">ติดต่อ</p>
+      <div>
+        <h2 id="contactTitle">สนใจให้ทำเว็บ<span class="nowrap">แบบนี้</span> <span class="nowrap">คุยกันได้เลย</span></h2>
+        <p class="lead">เล่าสั้น ๆ ว่าขายอะไร หรืออยากได้หน้าเว็บแบบไหน รับทำทั้งเว็บร้านค้าออนไลน์ หน้าโปรโมตสินค้า และเว็บไซต์ทั่วไป</p>
+        <ul class="contact-links" id="contactLinks"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== ท้ายหน้า ===== -->
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-top">
+      <div>
+        <p class="footer-logo" id="footerLogo">Awiranun</p>
+        <p class="footer-credit" id="footerText">ทำโดย นายอวิรนันท์ ไกรสิทธิ์ · นักศึกษา ปวส. อีคอมเมิร์ซ</p>
+      </div>
+      <ul class="footer-links" aria-label="ลิงก์ท้ายหน้า">
+        <li><a href="#work">ผลงาน</a></li>
+        <li><a href="#services">บริการ</a></li>
+        <li><a href="#about">เกี่ยวกับ</a></li>
+        <li><a href="#contact">ติดต่อ</a></li>
+      </ul>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> อวิรนันท์ ไกรสิทธิ์</span>
+      <a href="#top">กลับขึ้นด้านบน</a>
+    </div>
+  </div>
+  <!-- ชื่อตัวใหญ่จาง ๆ เป็นของตกแต่ง โปรแกรมอ่านหน้าจอข้ามไป -->
+  <p class="footer-mark" id="footerMark" aria-hidden="true">Awiranun</p>
+</footer>
+
+<!-- โค้ดวาดภาพจากงานร้านค้าและเกม ใช้ทำปกผลงาน -->
+<script src="shop/art.js?v=9"></script>
 <script src="quiz/sprites.js?v=8"></script>
 <script>
 /* =========================================================
-   ข้อมูลติดต่อ: แก้ตรงนี้ที่เดียว
+   ข้อมูลติดต่อและสถานะ: แก้ตรงนี้ที่เดียว
    ช่องไหนเว้นว่าง ("") ปุ่มนั้นจะไม่แสดง
    ========================================================= */
 const CONTACT = {
   name: "นายอวิรนันท์ ไกรสิทธิ์",              // ชื่อเต็ม (ใช้ท้ายหน้า)
-  shortName: "อวิรนันท์",                      // ชื่อสั้นที่แถบบน
+  shortName: "Awiranun",                      // ชื่อโลโก้ลายมือ (แถบบน + ตัวใหญ่ท้ายหน้า)
+  available: true,                            // true = จุดเขียว ว่างรับงาน / false = จุดเทา งานเต็ม
+  statusOpen: "ว่างรับงาน",                    // ข้อความตอนว่าง
+  statusBusy: "งานเต็มชั่วคราว",                // ข้อความตอนไม่ว่าง
   email: "",                                  // เช่น "somchai@example.com"
   line: "",                                   // LINE ID (ไม่ต้องใส่ @)
   facebook: "",                               // ลิงก์เพจ/โปรไฟล์ Facebook เต็ม ๆ
   github: "https://github.com/MikeySCT",      // ลิงก์ GitHub
 };
 
+const $ = (id) => document.getElementById(id);
+
+// ปุ่มติดต่อ: ปุ่มแรกเป็นปุ่มหลัก (สีทึบ) ที่เหลือเป็นปุ่มขอบ
 const links = [
   CONTACT.email && { label: "อีเมล", href: `mailto:${CONTACT.email}` },
   CONTACT.line && { label: "LINE", href: `https://line.me/ti/p/~${encodeURIComponent(CONTACT.line)}` },
   CONTACT.facebook && { label: "Facebook", href: CONTACT.facebook },
   CONTACT.github && { label: "GitHub", href: CONTACT.github },
 ].filter(Boolean);
-// ปุ่มแรกเป็นปุ่มหลัก (ขาว) ที่เหลือเป็นปุ่มรอง
-document.getElementById("contactLinks").innerHTML = links.map((l, i) =>
-  `<li><a class="btn ${i === 0 ? "btn-primary" : "btn-secondary"}" href="${l.href}" target="_blank" rel="noopener">${l.label}</a></li>`
-).join("");
-if (CONTACT.shortName) document.getElementById("brandName").textContent = CONTACT.shortName;
-if (CONTACT.name) {
-  document.getElementById("footerText").textContent = `ทำโดย ${CONTACT.name} · นักศึกษา ปวส. อีคอมเมิร์ซ`;
-}
+$("contactLinks").innerHTML = links.map((l, i) => {
+  const newTab = l.href.startsWith("http") ? ` target="_blank" rel="noopener"` : "";
+  return `<li><a class="pill ${i === 0 ? "pill-solid" : ""}" href="${l.href}"${newTab}>${l.label}</a></li>`;
+}).join("");
 
-// ปกร้านค้า: มือถือ Lumen 7 Pro สีไทเทเนียมเงิน
-document.getElementById("shopCover").insertAdjacentHTML("beforeend", ART.render("phone", "#c9ccd1", { lenses: 3 }));
+// ชื่อโลโก้ / สถานะ / ท้ายหน้า
+if (CONTACT.shortName) {
+  ["brandName", "footerLogo", "footerMark"].forEach((id) => { $(id).textContent = CONTACT.shortName; });
+}
+$("status").textContent = CONTACT.available ? CONTACT.statusOpen : CONTACT.statusBusy;
+$("status").classList.toggle("is-busy", !CONTACT.available);
+if (CONTACT.name) $("footerText").textContent = `ทำโดย ${CONTACT.name} · นักศึกษา ปวส. อีคอมเมิร์ซ`;
+$("year").textContent = new Date().getFullYear();   // ปีปัจจุบันจริง
+
+// ปกร้านค้า: มือถือ Lumen 7 Pro สีไทเทเนียมเงิน (หน้าจอโชว์วันที่และเวลาจริง เดินเองทุกนาที)
+$("shopCover").insertAdjacentHTML("beforeend", ART.render("phone", "#c9ccd1", { lenses: 3 }));
 
 // ปกเกม: นักรบ vs มังกรบอส พร้อมหลอดเลือดจิ๋ว
-document.getElementById("quizScene").innerHTML = `
+$("quizScene").innerHTML = `
   <div class="fighter"><div class="mini-bar"><i></i></div>${SPRITES.svg("warrior")}</div>
   <div class="fighter boss"><div class="mini-bar"><i></i></div>${SPRITES.svg("dragon")}</div>`;
 
@@ -345,7 +648,19 @@ document.getElementById("quizScene").innerHTML = `
     rings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${(rx * 0.26).toFixed(1)}" transform="rotate(${tilt} ${cx} ${cy})" fill="none" stroke="${color(Math.pow(t, 1.4))}" stroke-width="1.4"/>`;
   }
   el.innerHTML = `<svg viewBox="0 0 400 400" aria-hidden="true">${rings}</svg>`;
-})(document.getElementById("saveRings"));
+})($("saveRings"));
+
+// เลื่อนถึงแล้วค่อยโผล่ (โผล่ครั้งเดียว ไม่หายกลับ)
+(function setupReveal() {
+  const items = document.querySelectorAll(".reveal");
+  if (!("IntersectionObserver" in window)) { items.forEach((el) => el.classList.add("is-in")); return; }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
+    });
+  }, { rootMargin: "0px 0px -8% 0px" });
+  items.forEach((el) => io.observe(el));
+})();
 </script>
 </body>
 </html>
