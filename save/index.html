@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rian · แอปออมเงิน (ผลงานตัวอย่าง)</title>
+<meta name="description" content="ผลงานตัวอย่างหน้าแลนดิ้งแอปออมเงินของแบรนด์สมมติ Rian ตั้งเป้าหมาย ปัดเศษ และออมอัตโนมัติ">
+<meta name="theme-color" content="#111714">
+<!-- ?v=1 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 1 → 2) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- ฟอนต์เดียวทั้งหน้า: Noto Sans Thai (มีทั้งไทยและอังกฤษ) น้ำหนัก 300 สำหรับหัวข้อใหญ่ -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500&display=swap">
+<link rel="stylesheet" href="style.css?v=1">
+<!-- มี JS = ซ่อนเนื้อหาไว้รอแอนิเมชันตอนเลื่อนถึง (ถ้า JS ไม่ทำงาน เนื้อหาจะแสดงตามปกติ) -->
+<script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<!-- ไอคอนเส้นทั้งหน้า (ดัดแปลงจาก Lucide, ISC License) ขนาดเดียว เส้นเดียว -->
+<svg class="sprite-sheet" aria-hidden="true">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-coins" viewBox="0 0 24 24"><circle cx="9" cy="9" r="6"/><path d="M15.4 9.6A6 6 0 1 1 9.6 15.4"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4m8-4v4M3.5 10h17"/></symbol>
+  <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.6-1.7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4.4 3 7.6 7 9 4-1.4 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2.5 13.5 21 6l-3.5 13-5-4-3 3.5V14l8-6.5-10 5.5z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.5c3 2.5 8 2.5 11 0V11"/></symbol>
+  <symbol id="i-umbrella" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 18 0z"/><path d="M12 12v6.5a2 2 0 0 1-4 0"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10A4.2 4.2 0 0 1 12 7.6 4.2 4.2 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/></symbol>
+</svg>
+
+<!-- แถบบนสุด: บอกชัดว่าเป็นผลงานตัวอย่าง ไม่ใช่บริการจริง -->
+<div class="notice">
+  <p>ผลงานตัวอย่าง · Rian เป็นแบรนด์สมมติ ไม่ใช่บริการจริง</p>
+  <a href="../">ดูผลงานอื่น</a>
+</div>
+
+<!-- ================= แถบนำทาง ================= -->
+<header class="nav" id="nav">
+  <div class="container nav-inner">
+    <a class="logo" href="#top" aria-label="Rian หน้าแรก">
+      <!-- โลโก้: เหรียญวงกลมมีรอยบาก (วาดเอง) + ชื่อแบรนด์ -->
+      <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10"/></svg>
+      <span>Rian</span>
+    </a>
+    <nav class="nav-links" aria-label="เมนูหลัก">
+      <a href="#features">ฟีเจอร์</a>
+      <a href="#compare">เปรียบเทียบ</a>
+      <a href="#calc">คำนวณเงินออม</a>
+    </nav>
+    <div class="nav-end">
+      <span class="lang">TH</span>
+      <a class="nav-login" href="#cta">เข้าสู่ระบบ</a>
+      <a class="btn btn-mint btn-sm" href="#cta">เปิดบัญชี</a>
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menuSheet" aria-label="เปิดเมนู">
+        <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+      </button>
+    </div>
+  </div>
+  <!-- เมนูบนมือถือ: เลื่อนลงมาจากแถบนำทาง -->
+  <div class="menu-sheet" id="menuSheet" hidden>
+    <a href="#features">ฟีเจอร์</a>
+    <a href="#compare">เปรียบเทียบ</a>
+    <a href="#calc">คำนวณเงินออม</a>
+    <a href="#cta">เข้าสู่ระบบ</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- ================= Hero (พื้นมืด) ================= -->
+  <section class="hero dark" aria-labelledby="heroTitle">
+    <div class="container hero-copy">
+      <h1 id="heroTitle" class="display reveal">ให้เงินเก็บโต<br>ทีละนิดทุกวัน</h1>
+      <div class="reveal" style="--d:1">
+        <a class="btn btn-mint" href="#cta">เริ่มออมฟรี <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+    </div>
+
+    <!-- ภาพหลัก: มือถือแสดงหน้าแอป + ข้อเท็จจริง 4 ข้อซ้าย-ขวา -->
+    <div class="container hero-stage">
+      <ul class="hero-facts left">
+        <li class="reveal" style="--d:2"><strong>1 บาท</strong><span>เริ่มออมขั้นต่ำ</span></li>
+        <li class="reveal" style="--d:3"><strong>0 บาท</strong><span>ค่าธรรมเนียมรายเดือน</span></li>
+      </ul>
+
+      <div class="phone reveal" style="--d:2" aria-label="ตัวอย่างหน้าแอป Rian" role="img">
+        <div class="phone-screen">
+          <div class="app-top"><span>9:41</span><span class="app-dots"><i></i><i></i><i></i></span></div>
+          <p class="app-label">เงินออมทั้งหมด</p>
+          <p class="app-balance">฿<span data-count="48250">48,250</span><small>.00</small></p>
+          <p class="app-change">+฿1,240 เทียบเดือนที่แล้ว</p>
+          <!-- กราฟเส้นเงินออม 6 เดือน (จุดสุดท้าย = เดือนนี้ ใช้สีมินต์) -->
+          <svg class="app-chart" viewBox="0 0 240 72" aria-hidden="true">
+            <path class="grid" d="M0 18h240M0 36h240M0 54h240"/>
+            <path class="line" d="M4 60 C40 56 52 50 84 46 S132 40 156 30 S204 18 236 12"/>
+            <circle cx="236" cy="12" r="4"/>
+          </svg>
+          <p class="app-sub">เป้าหมาย</p>
+          <ul class="app-goals">
+            <li><span>ทริปญี่ปุ่น</span><b>62%</b><i style="--p:.62"></i></li>
+            <li><span>เงินฉุกเฉิน</span><b>80%</b><i style="--p:.8"></i></li>
+            <li><span>แล็ปท็อปใหม่</span><b>35%</b><i style="--p:.35"></i></li>
+          </ul>
+        </div>
+      </div>
+
+      <ul class="hero-facts right">
+        <li class="reveal" style="--d:2"><strong>10 เป้า</strong><span>ตั้งพร้อมกันได้</span></li>
+        <li class="reveal" style="--d:3"><strong>ทุกวัน</strong><span>ถอนได้ ไม่มีค่าปรับ</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- แถบชื่อเป้าหมายตัวใหญ่ เลื่อนวนช้า ๆ (หยุดเมื่อเอาเมาส์ชี้ / ผู้ใช้ปิดการเคลื่อนไหว) -->
+  <div class="marquee dark" aria-hidden="true">
+    <div class="marquee-track">
+      <span>เงินฉุกเฉิน</span><span>ทริปญี่ปุ่น</span><span>ดาวน์คอนโด</span><span>ค่าเทอม</span><span>งานแต่ง</span><span>มือถือใหม่</span><span>เกษียณ</span>
+      <span>เงินฉุกเฉิน</span><span>ทริปญี่ปุ่น</span><span>ดาวน์คอนโด</span><span>ค่าเทอม</span><span>งานแต่ง</span><span>มือถือใหม่</span><span>เกษียณ</span>
+    </div>
+  </div>
+
+  <!-- ================= ฟีเจอร์ (พื้นสว่าง) ================= -->
+  <section class="section light" id="features" aria-labelledby="featTitle">
+    <div class="container">
+      <header class="section-head center">
+        <h2 id="featTitle" class="h2 reveal">สำหรับคนที่อยากเห็น<br class="br-desk">เงินเก็บโตจริง</h2>
+        <p class="lead reveal" style="--d:1">ตั้งเป้า ปัดเศษ และออมอัตโนมัติในแอปเดียว ไม่มีค่าธรรมเนียมรายเดือน</p>
+      </header>
+
+      <!-- แท็บฟีเจอร์: ซ้าย = ภาพตัวอย่าง (เปลี่ยนตามแท็บ) / ขวา = รายการหัวข้อแนวตั้ง -->
+      <div class="feature reveal" style="--d:2">
+        <div class="feature-visual">
+          <!-- ประติมากรรมเหรียญหมุนวน (SVG สร้างใน app.js) -->
+          <div class="sculpture" id="sculptureA" aria-hidden="true"></div>
+          <div class="panels">
+            <div class="panel" data-panel="0">
+              <div class="glass">
+                <p class="glass-head">ทริปญี่ปุ่น <em class="tag-hot">ใหม่</em></p>
+                <p class="glass-big">฿27,900 <small>/ ฿45,000</small></p>
+                <div class="meter"><i style="--p:.62"></i></div>
+                <p class="glass-note">อีก 5 เดือนถึงเป้า ถ้าออมเดือนละ ฿3,420</p>
+              </div>
+              <div class="glass small"><p class="glass-head">เงินฉุกเฉิน</p><p class="glass-big">80%</p></div>
+            </div>
+            <div class="panel" data-panel="1" hidden>
+              <div class="glass">
+                <p class="glass-head">ร้านกาแฟ · ฿93</p>
+                <p class="glass-big">+฿7 <small>ปัดเศษเข้าเป้า</small></p>
+                <p class="glass-note">จ่าย ฿93 ระบบปัดเป็น ฿100 แล้วเก็บส่วนต่าง ฿7 ให้อัตโนมัติ</p>
+              </div>
+              <div class="glass small"><p class="glass-head">เดือนนี้ปัดเศษได้</p><p class="glass-big">฿418</p></div>
+            </div>
+            <div class="panel" data-panel="2" hidden>
+              <div class="glass">
+                <p class="glass-head">ออมตามวันเงินเดือนออก</p>
+                <p class="glass-big">ทุกวันที่ 25 <small>฿2,000</small></p>
+                <ul class="glass-list"><li>เงินฉุกเฉิน ฿1,000</li><li>ทริปญี่ปุ่น ฿700</li><li>แล็ปท็อปใหม่ ฿300</li></ul>
+              </div>
+            </div>
+            <div class="panel" data-panel="3" hidden>
+              <div class="glass">
+                <p class="glass-head">ถอนเงินเข้าบัญชีธนาคาร</p>
+                <p class="glass-big">฿5,000 <small>ถึงภายในไม่กี่นาที</small></p>
+                <p class="glass-note">ไม่มีค่าปรับ ไม่ต้องรอครบกำหนด</p>
+              </div>
+              <div class="glass small"><p class="glass-head">ค่าธรรมเนียม</p><p class="glass-big">฿0</p></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="feature-tabs" role="tablist" aria-label="ฟีเจอร์ของ Rian" aria-orientation="vertical">
+          <button class="ftab" role="tab" id="ftab0" aria-selected="true" aria-controls="fdesc0">ตั้งเป้าหมายแยกก้อน</button>
+          <div class="fdesc" id="fdesc0" role="tabpanel" aria-labelledby="ftab0">
+            <p>แบ่งเงินเป็นก้อนตามเป้า เห็นชัดว่าแต่ละก้อนไปถึงไหน และต้องออมอีกเท่าไรต่อเดือน</p>
+            <a class="btn btn-quiet" href="#calc">ลองคำนวณเป้าหมาย</a>
+          </div>
+          <button class="ftab" role="tab" id="ftab1" aria-selected="false" aria-controls="fdesc1" tabindex="-1">ปัดเศษทุกการจ่าย</button>
+          <div class="fdesc" id="fdesc1" role="tabpanel" aria-labelledby="ftab1" hidden>
+            <p>จ่ายด้วยบัตรที่ผูกไว้ ระบบปัดยอดขึ้นเป็นหลักสิบ แล้วเก็บเศษเข้าเป้าให้เอง ไม่ต้องคิด</p>
+            <a class="btn btn-quiet" href="#compare">ดูว่าต่างจากบัญชีทั่วไปยังไง</a>
+          </div>
+          <button class="ftab" role="tab" id="ftab2" aria-selected="false" aria-controls="fdesc2" tabindex="-1">ออมอัตโนมัติวันเงินเดือนออก</button>
+          <div class="fdesc" id="fdesc2" role="tabpanel" aria-labelledby="ftab2" hidden>
+            <p>ตั้งครั้งเดียว เงินเดือนเข้าเมื่อไรก็แบ่งเข้าแต่ละเป้าตามสัดส่วนที่เลือกไว้</p>
+            <a class="btn btn-quiet" href="#calc">ลองคำนวณเป้าหมาย</a>
+          </div>
+          <button class="ftab" role="tab" id="ftab3" aria-selected="false" aria-controls="fdesc3" tabindex="-1">ถอนได้ทุกเมื่อ</button>
+          <div class="fdesc" id="fdesc3" role="tabpanel" aria-labelledby="ftab3" hidden>
+            <p>เงินยังเป็นของคุณเสมอ ถอนเข้าบัญชีธนาคารได้ทุกวัน ไม่มีค่าปรับ</p>
+            <a class="btn btn-quiet" href="#compare">ดูค่าธรรมเนียม</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ข้อความใหญ่บนแถบมินต์ ================= -->
+  <section class="statement mint" aria-label="ตัวอย่างการออม">
+    <div class="container">
+      <p class="statement-text reveal">ออมวันละ 50 บาท<br>ครบปีมีเงิน 18,250 บาท<br>ไม่ต้องรอเงินเดือนขึ้น</p>
+      <p class="statement-note reveal" style="--d:1">คำนวณจาก 50 บาท × 365 วัน ยังไม่รวมผลตอบแทน</p>
+    </div>
+  </section>
+
+  <!-- ================= แพลตฟอร์ม + ตารางเปรียบเทียบ (พื้นมืด) ================= -->
+  <section class="section dark" aria-labelledby="platformTitle">
+    <div class="container">
+      <header class="section-head center">
+        <h2 id="platformTitle" class="h2 reveal">เห็นเงินทุกก้อนในจอเดียว</h2>
+        <p class="lead reveal" style="--d:1">ใช้ได้ทั้งในแอปและบนเว็บ ข้อมูลตรงกันทุกเครื่อง</p>
+      </header>
+
+      <!-- หน้าจอตัวอย่างแบบเว็บ (สร้างด้วย HTML ข้อมูลสมมติ) -->
+      <div class="dash reveal" style="--d:2" role="img" aria-label="ตัวอย่างหน้าภาพรวมเงินออมบนเว็บ">
+        <aside class="dash-side" aria-hidden="true">
+          <span class="dash-logo"></span>
+          <i class="on"></i><i></i><i></i><i></i>
+        </aside>
+        <div class="dash-main">
+          <div class="dash-row">
+            <div class="dash-stat"><span>เงินออมทั้งหมด</span><b>฿48,250</b><em>+฿1,240 เทียบเดือนที่แล้ว</em></div>
+            <div class="dash-stat"><span>ออมเดือนนี้</span><b>฿5,418</b><em>ปัดเศษ ฿418</em></div>
+            <div class="dash-stat"><span>เป้าที่ใกล้ถึง</span><b>เงินฉุกเฉิน</b><em>อีก ฿3,000</em></div>
+          </div>
+          <div class="dash-chart">
+            <div class="dash-chart-head"><span>เงินออมรายเดือน</span><span class="muted">มิ.ย.–พ.ย.</span></div>
+            <!-- แท่งเดือนที่แล้วเป็นสีกลาง ๆ เดือนปัจจุบันเป็นมินต์ (สีเน้นจุดเดียวของกราฟ) -->
+            <div class="bars">
+              <div><i style="--h:.42"></i><span>มิ.ย.</span></div>
+              <div><i style="--h:.55"></i><span>ก.ค.</span></div>
+              <div><i style="--h:.48"></i><span>ส.ค.</span></div>
+              <div><i style="--h:.66"></i><span>ก.ย.</span></div>
+              <div><i style="--h:.72"></i><span>ต.ค.</span></div>
+              <div class="now"><i style="--h:.9"></i><span>พ.ย.</span></div>
+            </div>
+          </div>
+          <div class="dash-goals">
+            <div><span>ทริปญี่ปุ่น</span><b>฿27,900 / ฿45,000</b><i style="--p:.62"></i></div>
+            <div><span>เงินฉุกเฉิน</span><b>฿12,000 / ฿15,000</b><i style="--p:.8"></i></div>
+            <div><span>แล็ปท็อปใหม่</span><b>฿8,350 / ฿24,000</b><i style="--p:.35"></i></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตารางเปรียบเทียบ: แท็บ 3 หมวด คอลัมน์ Rian ไฮไลต์มินต์ -->
+      <div class="compare" id="compare">
+        <h2 class="h2 center reveal">ออมแบบไหนเหมาะกับคุณ</h2>
+        <div class="seg reveal" style="--d:1" role="tablist" aria-label="หมวดการเปรียบเทียบ">
+          <button role="tab" aria-selected="true" data-cmp="features">ฟีเจอร์</button>
+          <button role="tab" aria-selected="false" data-cmp="fees" tabindex="-1">ค่าธรรมเนียม</button>
+          <button role="tab" aria-selected="false" data-cmp="safety" tabindex="-1">ความปลอดภัย</button>
+        </div>
+        <!-- แถวในตารางสร้างจาก COMPARE ใน app.js -->
+        <div class="cmp-wrap reveal" style="--d:2">
+          <table class="cmp" aria-describedby="cmpNote">
+            <thead>
+              <tr><th scope="col"><span class="sr-only">หัวข้อ</span></th><th scope="col" class="us">Rian</th><th scope="col">บัญชีออมทรัพย์ทั่วไป</th><th scope="col">เก็บเงินสดเอง</th></tr>
+            </thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+        </div>
+        <p class="cmp-note" id="cmpNote">ข้อมูลเปรียบเทียบเป็นตัวอย่างสำหรับผลงานนี้</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= เครื่องคิดเลขเงินออม (พื้นสว่าง) ================= -->
+  <section class="section light" id="calc" aria-labelledby="calcTitle">
+    <div class="container">
+      <h2 id="calcTitle" class="sr-only">คำนวณเงินออม</h2>
+      <!-- ประโยคใหญ่ที่ตัวเลขเปลี่ยนตามแถบเลื่อน (ตัวเลขวิ่ง จึงให้โปรแกรมอ่านหน้าจออ่านจาก #calcLive แทน) -->
+      <p class="calc-text reveal" aria-hidden="true">
+        ออมวันละ <b class="calc-chip" id="dailyOut">50</b> บาท<br>
+        นาน <b class="calc-chip" id="monthsOut">12</b> เดือน<br>
+        คุณจะมีเงิน <b class="calc-total" id="totalOut">฿18,250</b>
+      </p>
+      <div class="calc-controls reveal" style="--d:1">
+        <label class="range">
+          <span class="range-head"><span>ออมต่อวัน</span><output id="dailyVal">50 บาท</output></span>
+          <input type="range" id="daily" min="10" max="500" step="10" value="50">
+        </label>
+        <label class="range">
+          <span class="range-head"><span>ระยะเวลา</span><output id="monthsVal">12 เดือน</output></span>
+          <input type="range" id="months" min="1" max="36" step="1" value="12">
+        </label>
+      </div>
+      <p class="sr-only" id="calcLive" aria-live="polite"></p>
+      <p class="calc-note reveal" style="--d:2">คิดปีละ 365 วัน ยังไม่รวมผลตอบแทน</p>
+    </div>
+  </section>
+
+  <!-- ================= ตัวอย่างเป้าหมาย: การ์ดเลื่อนแนวนอน ================= -->
+  <section class="section light goals-section" aria-labelledby="goalsTitle">
+    <div class="container goals-head">
+      <div>
+        <h2 id="goalsTitle" class="h2 reveal">เป้าหมายแบบไหนก็ตั้งได้</h2>
+        <p class="lead reveal" style="--d:1">ตัวอย่างแผนการออมที่ตั้งได้ในแอป ตัวเลขทั้งหมดเป็นตัวอย่าง</p>
+      </div>
+      <div class="carousel-btns">
+        <button class="round-btn" id="prevGoal" type="button" aria-label="การ์ดก่อนหน้า"><svg class="icon" aria-hidden="true"><use href="#i-left"/></svg></button>
+        <button class="round-btn" id="nextGoal" type="button" aria-label="การ์ดถัดไป"><svg class="icon" aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+    </div>
+    <!-- การ์ดสร้างจาก GOALS ใน app.js -->
+    <ul class="goal-track" id="goalTrack" aria-label="ตัวอย่างเป้าหมาย"></ul>
+    <div class="dots" id="goalDots" aria-hidden="true"></div>
+  </section>
+
+  <!-- ================= ข้อดี 3 ข้อ (พื้นมืด) ================= -->
+  <section class="section dark" aria-labelledby="whyTitle">
+    <div class="container">
+      <header class="section-head center">
+        <h2 id="whyTitle" class="h2 reveal">ออมได้สบายใจ</h2>
+        <p class="lead reveal" style="--d:1">ทุกบาทที่เก็บไว้ ตรวจสอบได้ ถอนได้ และไม่มีค่าใช้จ่ายแอบแฝง</p>
+      </header>
+      <div class="why">
+        <div class="reveal" style="--d:1"><h3>เข้าแอปด้วยใบหน้าหรือรหัส</h3><p>ทุกการถอนต้องยืนยันตัวตนอีกครั้ง มีคนเห็นรหัสก็ถอนเงินไม่ได้</p></div>
+        <div class="reveal" style="--d:2"><h3>แจ้งเตือนทุกรายการ</h3><p>เงินเข้า เงินออก ปัดเศษ หรือถึงเป้า รู้ทันทีผ่านการแจ้งเตือนในแอป</p></div>
+        <div class="reveal" style="--d:3"><h3>ค่าธรรมเนียมเขียนชัด</h3><p>เปิดบัญชีฟรี ไม่มีค่ารายเดือน ถอนเงินฟรี ไม่มีเงื่อนไขซ่อนในตัวหนังสือเล็ก</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ปิดท้าย: ข้อความใหญ่ซ้าย + ประติมากรรมขวา ================= -->
+  <section class="section light finale" id="cta" aria-labelledby="finaleTitle">
+    <div class="container finale-grid">
+      <div class="finale-copy">
+        <h2 id="finaleTitle" class="display reveal">ถึงเป้า<br>เร็วกว่าเดิม</h2>
+        <div class="reveal" style="--d:1">
+          <a class="btn btn-mint" href="#top">เริ่มออมฟรี <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        </div>
+      </div>
+      <div class="sculpture big reveal" style="--d:2" id="sculptureB" aria-hidden="true"></div>
+    </div>
+    <ul class="container perks">
+      <li class="reveal" style="--d:1"><svg class="icon" aria-hidden="true"><use href="#i-target"/></svg><b>ตั้งเป้าได้ 10 ก้อน</b><span>แยกเงินแต่ละเรื่องไม่ปนกัน</span></li>
+      <li class="reveal" style="--d:2"><svg class="icon" aria-hidden="true"><use href="#i-coins"/></svg><b>ปัดเศษอัตโนมัติ</b><span>เก็บเงินได้โดยไม่ต้องคิด</span></li>
+      <li class="reveal" style="--d:3"><svg class="icon" aria-hidden="true"><use href="#i-calendar"/></svg><b>ออมตามวันเงินเดือนออก</b><span>ตั้งครั้งเดียวใช้ได้ตลอด</span></li>
+      <li class="reveal" style="--d:4"><svg class="icon" aria-hidden="true"><use href="#i-unlock"/></svg><b>ถอนได้ทุกวัน</b><span>ไม่มีค่าปรับ ไม่ต้องรอครบกำหนด</span></li>
+    </ul>
+  </section>
+</main>
+
+<!-- ================= ท้ายหน้า ================= -->
+<footer class="footer light">
+  <div class="container footer-top">
+    <div class="promo dark">
+      <p>ใช้ได้ทั้ง iOS, Android และเว็บ</p>
+      <div class="promo-screen" aria-hidden="true"><i style="--h:.42"></i><i style="--h:.55"></i><i style="--h:.48"></i><i style="--h:.66"></i><i style="--h:.72"></i><i class="now" style="--h:.9"></i></div>
+      <a href="#top">เริ่มออมฟรี <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+    </div>
+    <nav class="footer-links" aria-label="ลิงก์ท้ายหน้า">
+      <div><h3>ออมเงิน</h3><a href="#features">ตั้งเป้าหมาย</a><a href="#features">ปัดเศษ</a><a href="#features">ออมอัตโนมัติ</a></div>
+      <div><h3>ข้อมูล</h3><a href="#compare">เปรียบเทียบ</a><a href="#calc">คำนวณเงินออม</a><a href="#compare">ค่าธรรมเนียม</a></div>
+      <div><h3>ผลงานนี้</h3><a href="../">หน้ารวมผลงาน</a><a href="../shop/">ร้านค้า LAMUN</a><a href="../quiz/">เกม Bug Quest</a></div>
+    </nav>
+  </div>
+  <div class="container legal">
+    <p>Rian เป็นแบรนด์สมมติ สร้างขึ้นเพื่อเป็นผลงานตัวอย่างการออกแบบและพัฒนาเว็บไซต์ ไม่ใช่บริการทางการเงินจริง ไม่รับฝากเงิน และไม่ใช่คำแนะนำทางการเงิน ตัวเลข ชื่อ และข้อมูลทั้งหมดในหน้านี้เป็นตัวอย่าง</p>
+    <p>ออกแบบและพัฒนาโดย นายอวิรนันท์ ไกรสิทธิ์</p>
+  </div>
+  <p class="wordmark" aria-hidden="true">Rian</p>
+</footer>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
