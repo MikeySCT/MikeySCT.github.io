@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ฟอนต์ของหน้า: IBM Plex Sans Thai (ข้อความ) + Chakra Petch (หัวข้อ/ชื่อ)
-     Outfit + Noto Sans Thai ใช้เฉพาะในภาพตัวอย่างร้านค้า (ให้เหมือนหน้าร้านจริง) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500&family=IBM+Plex+Sans+Thai:wght@400;500&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@400&display=swap">
+     Outfit + Noto Sans Thai ใช้เฉพาะในภาพตัวอย่างร้านค้าและแอปออมเงิน (ให้เหมือนหน้าจริง) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500&family=IBM+Plex+Sans+Thai:wght@400;500&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap">
 <!-- ธีมมืดที่ใช้ร่วมกับเกม -->
 <link rel="stylesheet" href="assets/theme.css?v=6">
 <style>
@@ -91,6 +91,23 @@
 .boss .mini-bar i { background: var(--bad); transform: scaleX(.35); }
 .scene-title { position: absolute; top: 24px; left: 24px; z-index: 1; margin: 0; font: 12px/1 var(--font-pixel); color: var(--text); }
 
+/* ปกแอปออมเงิน = ภาพหลักของหน้า Rian (พื้นเขียวดำ หัวข้อตัวบาง สีมินต์จุดเดียว) */
+.cover-save { background: #111714; color: #eef1ec; font-family: "Noto Sans Thai", sans-serif; }
+.cover-save .save-logo {
+  position: absolute; top: 24px; left: 24px; z-index: 1;
+  display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; line-height: 1;
+}
+.cover-save .save-logo svg { width: 20px; height: 20px; fill: none; stroke: #c4f1a9; stroke-width: 1.6; stroke-linecap: round; }
+.cover-save .save-text { position: absolute; left: 24px; bottom: 24px; z-index: 1; max-width: 52%; }
+.cover-save .save-title { display: block; font-size: clamp(22px, 3vw, 36px); font-weight: 300; line-height: 1.2; }
+.cover-save .save-btn {
+  display: inline-block; margin-top: 16px; padding: 8px 12px; border-radius: 4px;
+  background: #c4f1a9; color: #0f1d12; font-size: 13px; font-weight: 500; line-height: 1.2;
+}
+/* ประติมากรรมเหรียญ (วาดในสคริปต์ด้านล่าง) */
+.cover-save .rings { position: absolute; right: -4%; top: 50%; width: 58%; transform: translateY(-50%); }
+.cover-save .rings svg { display: block; width: 100%; height: auto; }
+
 /* ข้อความข้างภาพ */
 .project-text { display: grid; gap: 12px; justify-items: start; }
 .project-kind { margin: 0; font-size: 14px; color: var(--text-3); }
@@ -168,7 +185,7 @@ footer {
     <section id="work" aria-labelledby="workTitle">
       <div class="work-head">
         <h2 id="workTitle">ผลงาน</h2>
-        <span>2 ชิ้น</span>
+        <span>3 ชิ้น</span>
       </div>
 
       <!-- ผลงาน 1: ร้านค้าออนไลน์ → ไฟล์อยู่ในโฟลเดอร์ shop/ -->
@@ -221,6 +238,39 @@ footer {
           <p class="stack">HTML · CSS · JavaScript · รองรับมือถือ</p>
           <a class="btn btn-primary" href="quiz/">
             เริ่มเล่น
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
+          </a>
+        </div>
+      </article>
+
+      <!-- ผลงาน 3: หน้าโปรโมตแอปออมเงิน → ไฟล์อยู่ในโฟลเดอร์ save/ (ภาพอยู่ซ้าย เหมือนชิ้นแรก) -->
+      <article class="project">
+        <a class="cover-link" href="save/" tabindex="-1" aria-hidden="true">
+          <div class="cover cover-save">
+            <span class="save-logo">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H10"/></svg>
+              Rian
+            </span>
+            <span class="save-text">
+              <span class="save-title">ให้เงินเก็บโต<br>ทีละนิดทุกวัน</span>
+              <span class="save-btn">เริ่มออมฟรี</span>
+            </span>
+            <!-- ประติมากรรมเหรียญ วาดในสคริปต์ด้านล่าง (รูปทรงเดียวกับในหน้า save/) -->
+            <div class="rings" id="saveRings"></div>
+          </div>
+        </a>
+        <div class="project-text">
+          <p class="project-kind">หน้าโปรโมตสินค้า</p>
+          <h3>Rian</h3>
+          <p>หน้าแนะนำแอปออมเงินของแบรนด์สมมติ ออกแบบโทนมืดสลับสว่าง เน้นสีมินต์จุดเดียว</p>
+          <ul class="try-list">
+            <li>เลื่อนแถบคำนวณ แล้วยอดเงินออมเปลี่ยนทันที</li>
+            <li>ตารางเปรียบเทียบ 3 หมวด บนมือถือกลายเป็นการ์ด</li>
+            <li>แท็บฟีเจอร์และการ์ดเป้าหมายเลื่อนดูได้</li>
+          </ul>
+          <p class="stack">HTML · CSS · JavaScript · รองรับมือถือ</p>
+          <a class="btn btn-primary" href="save/">
+            เปิดดูหน้าเว็บ
             <svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg>
           </a>
         </div>
@@ -279,6 +329,23 @@ document.getElementById("shopCover").insertAdjacentHTML("beforeend", ART.render(
 document.getElementById("quizScene").innerHTML = `
   <div class="fighter"><div class="mini-bar"><i></i></div>${SPRITES.svg("warrior")}</div>
   <div class="fighter boss"><div class="mini-bar"><i></i></div>${SPRITES.svg("dragon")}</div>`;
+
+// ปกแอปออมเงิน: วงรีบาง ๆ ซ้อนกันบิดเป็นเกลียว ยิ่งสูงยิ่งกว้าง สีไล่จากเทาไปมินต์
+// (สูตรเดียวกับ drawSculpture ใน save/app.js ถ้าแก้รูปทรงที่นั่น ให้แก้ตรงนี้ด้วย)
+(function drawRings(el) {
+  const from = [0x2c, 0x36, 0x31], to = [0xc4, 0xf1, 0xa9];
+  const color = (t) => "rgb(" + from.map((v, k) => Math.round(v + (to[k] - v) * t)).join(",") + ")";
+  let rings = "";
+  for (let i = 0; i < 40; i++) {
+    const t = i / 39;
+    const cx = (200 + Math.sin(t * Math.PI * 2) * 36).toFixed(1);
+    const cy = (330 - t * 250).toFixed(1);
+    const rx = 84 + 40 * t;
+    const tilt = (-30 + t * 40).toFixed(1);
+    rings += `<ellipse cx="${cx}" cy="${cy}" rx="${rx.toFixed(1)}" ry="${(rx * 0.26).toFixed(1)}" transform="rotate(${tilt} ${cx} ${cy})" fill="none" stroke="${color(Math.pow(t, 1.4))}" stroke-width="1.4"/>`;
+  }
+  el.innerHTML = `<svg viewBox="0 0 400 400" aria-hidden="true">${rings}</svg>`;
+})(document.getElementById("saveRings"));
 </script>
 </body>
 </html>
