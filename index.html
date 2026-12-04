@@ -13,8 +13,8 @@
 <!-- ฟอนต์ของหน้า:
      Dancing Script    = โลโก้ "Awiranun" แบบลายมือ (อยากเปลี่ยน ดูที่ --font-script ด้านล่าง)
      IBM Plex Sans Thai = ตัวหนังสือทั้งหน้า
-     Outfit + Noto Sans Thai = ใช้เฉพาะในภาพปกร้านค้า / Anuphan = ใช้เฉพาะในภาพปกแอปออมเงิน (ให้เหมือนหน้าจริง) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@400&family=Anuphan:wght@300;500&display=swap">
+     Outfit + Noto Sans Thai = ใช้เฉพาะในภาพปกร้านค้า / Noto Sans Thai Looped = ใช้เฉพาะในภาพปกแอปออมเงิน (ให้เหมือนหน้าจริง) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@400&family=Noto+Sans+Thai+Looped:wght@600;700&display=swap">
 <!-- ฟอนต์พิกเซลของเกม โหลดเฉพาะตัวอักษรในคำว่า BUG QUEST (ไฟล์เล็กมาก) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=BUG%20QEST&display=swap">
 <script>
@@ -259,17 +259,17 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 .scene-title { position: absolute; top: 24px; left: 24px; z-index: 1; margin: 0; font: 12px/1 "Press Start 2P", ui-monospace, monospace; color: #eef0f5; }
 
 /* ปกแอปออมเงิน = ภาพหลักของหน้า Rian (พื้นเขียวดำ หัวข้อตัวบาง สีมินต์จุดเดียว) */
-.cover-save { background: #111714; color: #eef1ec; font-family: "Anuphan", sans-serif; }
+.cover-save { background: #111714; color: #eef1ec; font-family: "Noto Sans Thai Looped", sans-serif; }
 .cover-save .save-logo {
   position: absolute; top: 24px; left: 24px; z-index: 1;
-  display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; line-height: 1;
+  display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; line-height: 1;
 }
 .cover-save .save-logo svg { width: 20px; height: 20px; fill: none; stroke: #c4f1a9; stroke-width: 1.6; stroke-linecap: round; }
 .cover-save .save-text { position: absolute; left: 24px; bottom: 24px; z-index: 1; max-width: 52%; }
-.cover-save .save-title { display: block; font-size: clamp(20px, 2.4vw, 30px); font-weight: 300; line-height: 1.2; }
+.cover-save .save-title { display: block; font-size: clamp(20px, 2.4vw, 30px); font-weight: 700; line-height: 1.3; }
 .cover-save .save-btn {
   display: inline-block; margin-top: 16px; padding: 8px 12px; border-radius: 4px;
-  background: #c4f1a9; color: #0f1d12; font-size: 13px; font-weight: 500; line-height: 1.2;
+  background: #c4f1a9; color: #0f1d12; font-size: 13px; font-weight: 600; line-height: 1.2;
 }
 /* ประติมากรรมเหรียญ (วาดในสคริปต์ด้านล่าง) */
 .cover-save .rings { position: absolute; right: -4%; top: 50%; width: 58%; transform: translateY(-50%); }
