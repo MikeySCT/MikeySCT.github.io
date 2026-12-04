@@ -13,20 +13,31 @@
 <!-- ฟอนต์ของหน้า:
      Dancing Script    = โลโก้ "Awiranun" แบบลายมือ (อยากเปลี่ยน ดูที่ --font-script ด้านล่าง)
      IBM Plex Sans Thai = ตัวหนังสือทั้งหน้า
-     Outfit + Noto Sans Thai = ใช้เฉพาะในภาพปกร้านค้าและแอปออมเงิน (ให้เหมือนหน้าจริง) -->
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@300;400;500&display=swap">
+     Outfit + Noto Sans Thai = ใช้เฉพาะในภาพปกร้านค้า / Anuphan = ใช้เฉพาะในภาพปกแอปออมเงิน (ให้เหมือนหน้าจริง) -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Outfit:wght@500;600&family=Noto+Sans+Thai:wght@400&family=Anuphan:wght@300;500&display=swap">
 <!-- ฟอนต์พิกเซลของเกม โหลดเฉพาะตัวอักษรในคำว่า BUG QUEST (ไฟล์เล็กมาก) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&text=BUG%20QEST&display=swap">
-<script>document.documentElement.classList.add("js");</script>
+<script>
+  // ตั้งธีมก่อนหน้าเว็บแสดงผล (กันจอกระพริบขาวตอนเปิดบนเครื่องที่ใช้โหมดมืด)
+  // ลำดับ: ธีมที่ผู้ใช้เคยกดเลือกเอง → ถ้าไม่เคยเลือก ใช้ตามธีมของเครื่อง
+  (function () {
+    var saved = null;
+    try { saved = localStorage.getItem("awiranun-theme"); } catch (e) {}
+    var dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    document.documentElement.classList.add("js");
+  })();
+</script>
 <style>
 /* =========================================================
-   หน้ารวมผลงาน (โทนสว่าง)
+   หน้ารวมผลงาน (ธีมสว่าง/มืด เปลี่ยนตามเครื่องผู้ใช้ หรือกดปุ่มมุมขวาบน)
    แนวคิด: เว็บสตูดิโอรับงาน — พื้นขาว ตัวหนังสือดำ หัวข้อตัวใหญ่หนา
    ทุกส่วนเปิดด้วยเส้นบาง + ป้ายเล็กมีจุดนำหน้าที่มุมซ้าย เนื้อหาอยู่คอลัมน์ขวา
    สีม่วงครามเป็นสีเน้นสีเดียว (ปุ่ม เลขลำดับ จุดหน้าป้าย และพื้นท้ายหน้า)
    ลายเซ็นของหน้า: โลโก้ลายมือ "Awiranun" กับจุดเขียว "ว่างรับงาน"
    ระยะห่างทุกค่าเป็นเลขหาร 4 ลงตัว (4, 8, 12, 16, 24, 32, 48, 64 …)
    ========================================================= */
+/* ธีมสว่าง (ค่าเริ่มต้น) */
 :root {
   color-scheme: light;
   --bg: #ffffff;
@@ -36,9 +47,14 @@
   --text: #111116;                    /* ตัวหนังสือหลัก */
   --text-2: #4f5059;                  /* ตัวหนังสือรอง */
   --text-3: #6b6c75;                  /* ตัวหนังสือจาง (ยังอ่านชัดบนพื้นขาว) */
-  --accent: #5235dd;                  /* สีเน้นสีเดียวของหน้า */
-  --accent-deep: #4028c2;             /* ตอนชี้ปุ่มสีทึบ */
+  --accent: #5235dd;                  /* สีเน้นสีเดียวของหน้า: ตัวหนังสือ ขอบปุ่ม จุด */
+  --accent-fill: #5235dd;             /* พื้นปุ่มสีทึบ */
+  --accent-deep: #4028c2;             /* พื้นปุ่มสีทึบตอนชี้ */
+  --on-accent: #ffffff;               /* ตัวหนังสือบนพื้นสีเน้น */
   --good: #1a9a55;                    /* จุดเขียว "ว่างรับงาน" */
+  --good-halo: rgba(26, 154, 85, .14);
+  --footer-bg: #5235dd;               /* พื้นท้ายหน้า */
+  --footer-mark: #6a51e2;             /* ชื่อตัวใหญ่ท้ายหน้า (ม่วงผสมขาว 14%) */
   --font-ui: "IBM Plex Sans Thai", system-ui, sans-serif;
   /* ฟอนต์โลโก้ลายมือ: เปลี่ยนเป็น "Pacifico" หรือ "Yellowtail" ได้
      (แก้ชื่อตรงนี้ แล้วแก้ family=Dancing+Script ในลิงก์ฟอนต์ด้านบนให้ตรงกัน) */
@@ -46,6 +62,26 @@
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --container: 1200px;
   --gutter: 32px;
+}
+/* ธีมมืด: เปลี่ยนเฉพาะสี (ตั้งค่าโดยสคริปต์ใน <head> และปุ่มสลับธีม)
+   สีม่วงบนพื้นมืดต้องสว่างขึ้น ตัวหนังสือถึงจะอ่านชัด ส่วนพื้นปุ่มยังเข้มพอให้ตัวขาวอ่านชัด */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e0e13;
+  --surface: #1b1b22;
+  --line: rgba(255, 255, 255, .1);
+  --line-strong: rgba(255, 255, 255, .22);
+  --text: #f2f2f6;
+  --text-2: #b3b4bf;
+  --text-3: #8d8e9a;
+  --accent: #a497ff;
+  --accent-fill: #6a52f0;
+  --accent-deep: #5b43e6;
+  --on-accent: #ffffff;
+  --good: #3ccf7f;
+  --good-halo: rgba(60, 207, 127, .16);
+  --footer-bg: #3a27b0;
+  --footer-mark: #5645bb;
 }
 
 /* ---------- พื้นฐาน ---------- */
@@ -70,7 +106,7 @@ a { color: inherit; }
 /* ลิงก์ข้ามไปเนื้อหา (เห็นเมื่อกด Tab ครั้งแรก) */
 .skip {
   position: absolute; left: 16px; top: -64px; z-index: 10;
-  padding: 12px 16px; border-radius: 8px; background: var(--text); color: #fff; text-decoration: none;
+  padding: 12px 16px; border-radius: 8px; background: var(--text); color: var(--bg); text-decoration: none;
 }
 .skip:focus { top: 16px; }
 
@@ -82,8 +118,8 @@ a { color: inherit; }
   color: var(--accent); font: 500 16px/1 var(--font-ui); text-decoration: none; white-space: nowrap;
   transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease);
 }
-.pill:hover { background: var(--accent); color: #fff; }
-.pill-solid { background: var(--accent); color: #fff; }
+.pill:hover { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
+.pill-solid { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .pill-solid:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
 .pill-sm { min-height: 44px; padding: 0 20px; font-size: 15px; }
 .pill .icon { transition: transform .2s var(--ease); }
@@ -114,9 +150,28 @@ a { color: inherit; }
 }
 .status::before {
   content: ""; width: 8px; height: 8px; border-radius: 50%;
-  background: var(--good); box-shadow: 0 0 0 4px rgba(26, 154, 85, .14);
+  background: var(--good); box-shadow: 0 0 0 4px var(--good-halo);
 }
-.status.is-busy::before { background: #9b9ca4; box-shadow: 0 0 0 4px rgba(20, 20, 30, .06); }
+.status.is-busy::before { background: #9b9ca4; box-shadow: 0 0 0 4px var(--line); }
+
+/* ปุ่มสลับธีม (มุมขวาบน): ธีมสว่าง = เห็นพระอาทิตย์ / ธีมมืด = เห็นพระจันทร์
+   ไอคอนทั้งสองซ้อนกันอยู่ ตอนสลับตัวเก่าหมุนหดหาย ตัวใหม่หมุนขยายเข้ามา */
+.theme-toggle {
+  position: relative; display: grid; place-items: center; flex: none;
+  width: 44px; height: 44px; padding: 0;
+  border: 1px solid var(--line-strong); border-radius: 50%;
+  background: transparent; color: var(--text); cursor: pointer;
+  transition: background-color .2s var(--ease);
+}
+.theme-toggle:hover { background: var(--surface); }
+.theme-toggle svg {
+  position: absolute; width: 20px; height: 20px;
+  fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
+  transition: transform .6s var(--ease), opacity .35s var(--ease);
+}
+.theme-toggle .icon-moon { opacity: 0; transform: rotate(-90deg) scale(.3); }
+[data-theme="dark"] .theme-toggle .icon-sun { opacity: 0; transform: rotate(90deg) scale(.3); }
+[data-theme="dark"] .theme-toggle .icon-moon { opacity: 1; transform: none; }
 
 /* ---------- โครงแบ่ง 2 คอลัมน์ที่ใช้ทั้งหน้า: ป้ายซ้าย (4 ส่วน) เนื้อหาขวา (8 ส่วน) ---------- */
 .split { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: start; gap: 32px; }
@@ -142,7 +197,12 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 .project.is-wide { grid-column: 1 / -1; }
 
 /* ปก = ภาพตัวอย่างจริงของงาน กดได้เหมือนปุ่ม */
-.cover-link { display: block; border-radius: 16px; overflow: hidden; }
+.cover-link { position: relative; display: block; border-radius: 16px; overflow: hidden; }
+/* เส้นขอบบาง ๆ ทับขอบปก: ธีมมืดปกเกม/ปกแอปออมเงินจะได้ไม่กลืนไปกับพื้นหน้า */
+.cover-link::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--line); pointer-events: none;
+}
 .cover { position: relative; aspect-ratio: 16 / 10; overflow: hidden; transition: transform .6s var(--ease); }
 .cover-link:hover .cover { transform: scale(1.015); }
 .project.is-wide .cover { aspect-ratio: 21 / 9; }
@@ -199,7 +259,7 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 .scene-title { position: absolute; top: 24px; left: 24px; z-index: 1; margin: 0; font: 12px/1 "Press Start 2P", ui-monospace, monospace; color: #eef0f5; }
 
 /* ปกแอปออมเงิน = ภาพหลักของหน้า Rian (พื้นเขียวดำ หัวข้อตัวบาง สีมินต์จุดเดียว) */
-.cover-save { background: #111714; color: #eef1ec; font-family: "Noto Sans Thai", sans-serif; }
+.cover-save { background: #111714; color: #eef1ec; font-family: "Anuphan", sans-serif; }
 .cover-save .save-logo {
   position: absolute; top: 24px; left: 24px; z-index: 1;
   display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 500; line-height: 1;
@@ -233,7 +293,7 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 }
 .service-arrow .icon { transition: transform .2s var(--ease); }
 .service:hover .service-name { color: var(--accent); }
-.service:hover .service-arrow { background: var(--accent); border-color: var(--accent); color: #fff; }
+.service:hover .service-arrow { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .service:hover .service-arrow .icon { transform: rotate(-45deg); }
 
 /* ---------- เกี่ยวกับ: ย่อหน้าใหญ่ + ตัวเลขจริง 3 ตัว ---------- */
@@ -250,7 +310,7 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 .contact-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 32px 0 0; padding: 0; list-style: none; }
 
 /* ---------- ท้ายหน้า: พื้นสีเน้น ชื่อตัวใหญ่จาง ๆ ล้นขอบล่าง ---------- */
-.footer { background: var(--accent); color: #fff; overflow: hidden; }
+.footer { background: var(--footer-bg); color: #fff; overflow: hidden; }
 .footer-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 32px; padding-block: 64px 32px; }
 .footer-logo { margin: 0; font: 700 36px/1.2 var(--font-script); }
 .footer-credit { margin: 8px 0 0; font-size: 15px; color: rgba(255, 255, 255, .82); }
@@ -272,7 +332,7 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 .footer-mark {
   margin: -0.12em 0 -0.14em; text-align: center; white-space: nowrap;
   font: 700 clamp(72px, 24vw, 320px)/1.1 var(--font-script);
-  color: #6a51e2; user-select: none;
+  color: var(--footer-mark); user-select: none;
 }
 
 /* ---------- เคลื่อนไหว ---------- */
@@ -283,6 +343,15 @@ h2 { margin: 0; font-size: clamp(28px, 3.6vw, 44px); font-weight: 600; line-heig
 /* เลื่อนถึงแล้วค่อยโผล่ (ซ่อนเฉพาะตอนที่สคริปต์ทำงาน ถ้าสคริปต์พัง เนื้อหายังเห็นครบ) */
 html.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
 html.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* สลับธีม: ธีมใหม่ขยายเป็นวงกลมออกจากปุ่ม (เบราว์เซอร์ที่รองรับ View Transitions เช่น Chrome, Edge, Safari)
+   ตัวกำหนดขนาดวงกลมอยู่ในสคริปต์ (setupTheme) ตรงนี้แค่ปิดเอฟเฟกต์จางเริ่มต้นของเบราว์เซอร์ */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* เบราว์เซอร์ที่ไม่รองรับ: สีทั้งหน้าค่อย ๆ เปลี่ยนแทน (ยกเว้นไอคอนในปุ่ม ที่มีการหมุนของมันเอง) */
+html.theme-fade *:not(.theme-toggle svg),
+html.theme-fade *::before, html.theme-fade *::after {
+  transition: background-color .5s var(--ease), color .5s var(--ease), border-color .5s var(--ease) !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -357,6 +426,11 @@ html.js .reveal.is-in { opacity: 1; transform: none; }
     <!-- สถานะรับงาน: แก้ข้อความ/เปิดปิดได้ที่ CONTACT ด้านล่าง -->
     <p class="status" id="status">ว่างรับงาน</p>
     <a class="pill pill-sm" href="#contact">ติดต่อจ้างงาน</a>
+    <!-- ปุ่มสลับธีมสว่าง/มืด (ไอคอนดัดแปลงจาก Lucide) -->
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="เปลี่ยนเป็นธีมมืด" title="เปลี่ยนเป็นธีมมืด">
+      <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
   </div>
 </header>
 
@@ -649,6 +723,74 @@ $("quizScene").innerHTML = `
   }
   el.innerHTML = `<svg viewBox="0 0 400 400" aria-hidden="true">${rings}</svg>`;
 })($("saveRings"));
+
+/* =========================================================
+   ธีมสว่าง/มืด
+   - เปิดหน้าครั้งแรก: ใช้ตามธีมของเครื่องผู้ใช้ (ตั้งไว้แล้วในสคริปต์ส่วน <head>)
+   - กดปุ่ม: สลับธีมแล้วจำไว้ในเครื่อง ถ้าเลือกตรงกับธีมของเครื่อง จะลบที่จำไว้
+     หน้าเว็บจะกลับไปเปลี่ยนตามเครื่องอัตโนมัติเหมือนเดิม
+   ========================================================= */
+(function setupTheme() {
+  const root = document.documentElement;
+  const btn = $("themeToggle");
+  const KEY = "awiranun-theme";                                  // ชื่อที่ใช้จำธีม (ต้องตรงกับใน <head>)
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+  const meta = document.querySelector('meta[name="theme-color"]');
+
+  function apply(theme) {
+    root.dataset.theme = theme;
+    const label = theme === "dark" ? "เปลี่ยนเป็นธีมสว่าง" : "เปลี่ยนเป็นธีมมืด";
+    btn.setAttribute("aria-label", label);
+    btn.title = label;
+    meta.content = getComputedStyle(root).getPropertyValue("--bg").trim();  // สีแถบเบราว์เซอร์บนมือถือ
+  }
+  function remember(theme) {
+    try {
+      if ((theme === "dark") === systemDark.matches) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, theme);
+    } catch (e) { /* เบราว์เซอร์ปิดการจำข้อมูล: สลับได้ แต่ไม่จำ */ }
+  }
+  // จำธีมปัจจุบันไว้ในตัวแปร (ไม่อ่านจากหน้าเว็บ) กดรัว ๆ ตอนแอนิเมชันยังไม่จบก็ยังสลับถูก
+  let current = root.dataset.theme === "dark" ? "dark" : "light";
+  apply(current);
+
+  btn.addEventListener("click", () => {
+    const next = current = (current === "dark" ? "light" : "dark");
+    remember(next);
+
+    // ผู้ใช้ตั้งเครื่องให้ลดการเคลื่อนไหว: สลับทันที
+    if (reduceMotion.matches) { apply(next); return; }
+
+    // เบราว์เซอร์ไม่รองรับ View Transitions: ให้สีค่อย ๆ เปลี่ยน
+    if (!document.startViewTransition) {
+      root.classList.add("theme-fade");
+      apply(next);
+      setTimeout(() => root.classList.remove("theme-fade"), 600);
+      return;
+    }
+
+    // วงกลมธีมใหม่ขยายจากกลางปุ่ม จนคลุมมุมจอที่ไกลที่สุด
+    const r = btn.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    // ใส่ apply(current) ไม่ใช่ apply(next): ถ้ากดซ้อนกันหลายครั้ง จะได้ธีมล่าสุดเสมอ
+    const transition = document.startViewTransition(() => apply(current));
+    transition.ready.then(() => {
+      root.animate(
+        { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+        { duration: 700, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+      );
+    });
+  });
+
+  // ผู้ใช้เปลี่ยนธีมของเครื่องระหว่างเปิดหน้าอยู่: ถ้ายังไม่เคยกดเลือกเอง ให้เปลี่ยนตาม
+  systemDark.addEventListener("change", (e) => {
+    let saved = null;
+    try { saved = localStorage.getItem(KEY); } catch (err) {}
+    if (!saved) apply(current = (e.matches ? "dark" : "light"));
+  });
+})();
 
 // เลื่อนถึงแล้วค่อยโผล่ (โผล่ครั้งเดียว ไม่หายกลับ)
 (function setupReveal() {
