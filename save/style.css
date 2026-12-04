@@ -28,7 +28,7 @@
   --mint-ink: #2d6b39;   /* มินต์ที่ใช้เป็นตัวหนังสือบนพื้นสว่าง (อ่านชัดพอ) */
   --hot: #f2707e;        /* ป้าย "ใหม่" จุดเดียว */
 
-  --font: "Noto Sans Thai", system-ui, sans-serif;
+  --font: "Anuphan", system-ui, sans-serif;   /* ฟอนต์ไทยแบบไม่มีหัว ดูนุ่มละมุน (โหลดใน index.html) */
   --ease: cubic-bezier(.22, 1, .36, 1);
   --container: 1200px;
   --gutter: 24px;
@@ -396,10 +396,11 @@ h1, h2, h3, p { margin: 0; }
 }
 .legal p { max-width: 880px; font-size: 13px; color: var(--on-light-2); }
 .legal p + p { margin-top: 8px; }
-/* ชื่อแบรนด์ตัวใหญ่ท้ายหน้า: ตัวอักษรวางชิดขอบล่างของหน้าพอดี (ตัดเฉพาะพื้นที่ว่างใต้บรรทัด) */
+/* ชื่อแบรนด์ตัวใหญ่ท้ายหน้า: ตัวอักษรวางชิดขอบล่างของหน้าพอดี (ตัดเฉพาะพื้นที่ว่างใต้บรรทัด)
+   -.1em คำนวณจากฟอนต์ Anuphan (ถ้าเปลี่ยนฟอนต์ ต้องปรับเลขนี้ใหม่ ไม่งั้นขาตัวอักษรจะโดนตัด) */
 .footer { overflow: hidden; }
 .wordmark {
-  margin: 32px 0 -.16em;
+  margin: 32px 0 -.1em;
   font-size: clamp(120px, 31vw, 440px); font-weight: 400; line-height: 1; letter-spacing: -0.05em; text-align: center;
 }
 
