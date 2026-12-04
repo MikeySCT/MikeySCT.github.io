@@ -6,15 +6,15 @@
 <title>Bug Quest · เกมตอบคำถาม RPG</title>
 <meta name="description" content="เกมตอบคำถามแบบ RPG 2 ดันเจียน (เว็บ และ ยานยนต์) ตอบถูกเพื่อโจมตีมอนสเตอร์ มีเพลง 8-bit เก็บเลเวล ใช้ยา และทำคะแนนสูงสุด">
 <meta name="theme-color" content="#0b0d14">
-<!-- ?v=8 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 8 → 9) ทุกที่ในไฟล์นี้
+<!-- ?v=9 ท้ายลิงก์ CSS/JS = เลขเวอร์ชัน: ทุกครั้งที่แก้ไฟล์แล้วอัปขึ้น GitHub ให้เพิ่มเลขนี้ (เช่น 9 → 10) ทุกที่ในไฟล์นี้
      เบราว์เซอร์ของผู้เข้าชมจะได้โหลดไฟล์ใหม่ทันที ไม่ใช้ของเก่าที่จำไว้ -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- ฟอนต์: IBM Plex Sans Thai (ข้อความ) + Press Start 2P (ตัวเลข/ป้ายแบบเกมพิกเซล) -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Press+Start+2P&display=swap">
 <!-- ธีมมืดที่ใช้ร่วมกับหน้ารวมผลงาน -->
-<link rel="stylesheet" href="../assets/theme.css?v=8">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="../assets/theme.css?v=9">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -56,6 +56,12 @@
       <h2 class="pick-title" id="pickTitle">เลือกอาชีพ</h2>
       <!-- การ์ดอาชีพสร้างจาก CLASSES ใน questions.js -->
       <div class="classes" id="classList" role="radiogroup" aria-labelledby="pickTitle"></div>
+
+      <!-- สกิลของอาชีพที่เลือก (สร้างจาก SKILLS ใน questions.js) -->
+      <section class="skill-preview" aria-labelledby="skillPreviewTitle">
+        <h3 class="skill-preview-title" id="skillPreviewTitle">สกิล</h3>
+        <ul class="skill-list" id="skillPreview"></ul>
+      </section>
 
       <button class="btn btn-primary start-btn" id="startBtn" type="button">เริ่มผจญภัย</button>
     </div>
@@ -117,6 +123,8 @@
       <div class="q-top">
         <span class="topic" id="topic">หมวด</span>
         <span class="combo" id="combo"></span>
+        <!-- ป้ายบัฟจากสกิลที่ยังทำงานอยู่ -->
+        <span class="buffs" id="buffs"></span>
         <span class="px timer-num" id="timerNum" aria-label="เวลาที่เหลือ">20</span>
       </div>
       <div class="timer" aria-hidden="true"><i id="timerBar"></i></div>
@@ -124,13 +132,15 @@
       <!-- ปุ่มตัวเลือก 4 ปุ่ม สร้างใน game.js (กดเลข 1-4 บนคีย์บอร์ดได้ด้วย) -->
       <div class="choices" id="choices"></div>
       <div class="actions">
-        <button class="btn btn-secondary potion-btn" id="potionBtn" type="button">
+        <!-- ปุ่มสกิล 3 ปุ่ม (ธรรมดา 2 + อันติ 1) สร้างใน game.js ตามอาชีพที่เลือก -->
+        <div class="skills" id="skills"></div>
+        <button class="btn btn-secondary potion-btn" id="potionBtn" type="button" aria-label="ใช้ยา">
           <span class="potion-icon" id="potionIcon"></span>
-          <span>ใช้ยา</span>
+          <span class="potion-label">ใช้ยา</span>
           <span class="px potion-count" id="potionCount">2</span>
         </button>
-        <p class="hint">กด <kbd>1</kbd>–<kbd>4</kbd> เพื่อตอบ · <kbd>P</kbd> ใช้ยา</p>
       </div>
+      <p class="hint">กด <kbd>1</kbd>–<kbd>4</kbd> ตอบ · <kbd>Q</kbd> <kbd>W</kbd> สกิล · <kbd>E</kbd> อันติ · <kbd>P</kbd> ใช้ยา</p>
     </div>
   </section>
 
@@ -159,9 +169,9 @@
 </div>
 
 <!-- ลำดับสำคัญ: ตัววาดพิกเซล → เสียง → ข้อมูลเกม → ระบบเกม -->
-<script src="sprites.js?v=8"></script>
-<script src="audio.js?v=8"></script>
-<script src="questions.js?v=8"></script>
-<script src="game.js?v=8"></script>
+<script src="sprites.js?v=9"></script>
+<script src="audio.js?v=9"></script>
+<script src="questions.js?v=9"></script>
+<script src="game.js?v=9"></script>
 </body>
 </html>
